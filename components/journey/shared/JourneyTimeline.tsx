@@ -1,0 +1,39 @@
+// components/journey/shared/JourneyTimeline.tsx
+import { getLodgeImagePath } from "@/lib/utils/images";
+import type { JourneyChapter } from "@/types/journey";
+
+export function JourneyTimeline({ chapters }: { chapters: JourneyChapter[] }) {
+  return (
+    <section id="timeline" className="bg-neutral-950 py-24">
+      <div className="mx-auto max-w-5xl px-6">
+        <h2 className="mb-12 text-center font-display text-3xl text-neutral-50 md:text-4xl">
+          Day by Day
+        </h2>
+        <div className="flex flex-col gap-6">
+          {chapters.map((chapter) => (
+            <div
+              key={`${chapter.lodgeId}-${chapter.dayRange}`}
+              className="relative h-[420px] overflow-hidden rounded-[28px] bg-neutral-900"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={getLodgeImagePath(chapter.lodgeId)}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/10 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-8">
+                <p className="text-sm font-medium text-amber-300">{chapter.dayRange}</p>
+                <h3 className="mt-1 font-display text-2xl text-neutral-50 md:text-3xl">{chapter.title}</h3>
+                <p className="mt-2 max-w-xl text-neutral-300">{chapter.purpose}</p>
+                {chapter.highlights.length > 0 && (
+                  <p className="mt-3 text-sm text-neutral-400">{chapter.highlights.join(", ")}</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
