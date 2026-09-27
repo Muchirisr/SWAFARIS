@@ -33,7 +33,7 @@ export default function QuestionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-950 flex flex-col">
+    <main className="min-h-screen min-h-[100dvh] bg-neutral-950 flex flex-col">
       <div className="w-full h-1 bg-neutral-900">
         <div
           className="h-1 bg-amber-400 transition-all duration-500"
@@ -42,7 +42,7 @@ export default function QuestionsPage() {
       </div>
 
       <div className="flex-1 flex items-center">
-        <Container className="max-w-2xl">
+        <Container maxWidth="max-w-2xl">
           <p className="text-neutral-500 text-sm mb-4">
             Question {index + 1} of {onboardingQuestions.length}
           </p>

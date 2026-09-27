@@ -28,7 +28,7 @@ export default function ProcessingPage() {
 
   useEffect(() => {
     if (stage >= STAGES.length - 1) {
-      if (!blueprintReady) return; // animation's done, but the fetch isn't yet — wait
+      if (!blueprintReady) return;
       const t = setTimeout(() => router.push("/reveal"), 1300);
       return () => clearTimeout(t);
     }
@@ -37,7 +37,7 @@ export default function ProcessingPage() {
   }, [stage, blueprintReady, router]);
 
   return (
-    <main className="min-h-screen bg-neutral-950 flex items-center justify-center">
+    <main className="min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center">
       <Container className="text-center">
         <p key={stage} className="text-xl md:text-2xl text-neutral-200 font-light animate-pulse">
           {STAGES[stage]}
