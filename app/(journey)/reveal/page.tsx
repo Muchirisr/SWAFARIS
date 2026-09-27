@@ -21,9 +21,9 @@ export default function RevealPage() {
   }, []);
 
   return (
-    <main className="relative min-h-screen bg-neutral-950 flex items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0">
-        <Image src={getHeroImagePath()} alt="" fill className="object-cover opacity-30" />
+        <Image src={getHeroImagePath()} alt="" fill sizes="100vw" className="object-cover opacity-30" />
         <div className="absolute inset-0 bg-neutral-950/85" />
       </div>
 
@@ -68,7 +68,7 @@ export default function RevealPage() {
               transition={{ duration: 1.4, ease: "easeOut" }}
             >
               <p className="text-amber-400 uppercase tracking-[0.4em] text-xs md:text-sm mb-6">Your Travel Identity</p>
-              <h1 className="font-display text-5xl md:text-7xl font-medium text-white mb-10">{data.identityTitle}</h1>
+              <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-medium text-white mb-10">{data.identityTitle}</h1>
               <Link href="/blueprint" className="inline-block px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors">
                 Reveal Your Journey
               </Link>
