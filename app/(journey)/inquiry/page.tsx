@@ -34,9 +34,9 @@ export default function InquiryPage() {
 
   if (status === "success") {
     return (
-      <main className="bg-neutral-950 min-h-screen flex items-center">
+      <main className="bg-neutral-950 min-h-screen min-h-[100dvh] flex items-center">
         <Section>
-          <Container className="max-w-xl text-center">
+          <Container maxWidth="max-w-xl" className="text-center">
             <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6">Request Received</p>
             <h1 className="text-3xl md:text-4xl font-semibold mb-4">We'll be in touch shortly.</h1>
             <p className="text-neutral-400">
@@ -49,9 +49,9 @@ export default function InquiryPage() {
   }
 
   return (
-    <main className="bg-neutral-950 min-h-screen flex items-center">
+    <main className="bg-neutral-950 min-h-screen min-h-[100dvh] flex items-center">
       <Section>
-        <Container className="max-w-xl">
+        <Container maxWidth="max-w-xl">
           <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6 text-center">Begin Planning</p>
           <h1 className="text-3xl md:text-4xl font-semibold mb-10 text-center">
             Your journey is ready. Let&apos;s make it real.
