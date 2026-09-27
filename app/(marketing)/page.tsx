@@ -19,7 +19,7 @@ export default function LandingPage() {
               { title: "Discover", copy: "Your personalized Journey Blueprint reveals a story designed entirely around you." },
             ].map((step) => (
               <div key={step.title}>
-                <h3 className="text-amber-400 text-lg font-medium mb-3">{step.title}</h3>
+                <h3 className="gold-text text-lg font-medium mb-3">{step.title}</h3>
                 <p className="text-neutral-400 leading-relaxed">{step.copy}</p>
               </div>
             ))}
@@ -27,10 +27,10 @@ export default function LandingPage() {
         </Container>
       </Section>
 
-      <Section className="bg-neutral-900">
+      <Section className="wash">
         <Container className="text-center">
           <h2 className="text-2xl md:text-3xl font-semibold mb-6">Your Kenyan journey begins with understanding.</h2>
-          <Link href="/begin" className="inline-block px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors">
+          <Link href="/begin" className="gold-btn inline-block rounded-full px-8 py-4 font-medium">
             Begin Your Journey
           </Link>
         </Container>

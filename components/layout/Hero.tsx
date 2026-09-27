@@ -32,7 +32,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3 }}
-          className="text-amber-400 uppercase tracking-[0.4em] text-xs md:text-sm mb-8"
+          className="gold-text uppercase tracking-[0.4em] text-xs md:text-sm mb-8 font-medium"
         >
           Swafaris
         </motion.p>
@@ -61,7 +61,7 @@ export function Hero() {
           transition={{ duration: 1, delay: 1.6 }}
           className="flex flex-col sm:flex-row gap-4 justify-center"
         >
-          <Link href="/begin" className="px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors">
+          <Link href="/begin" className="gold-btn rounded-full px-8 py-4 font-medium">
             Begin Your Journey
           </Link>
           <a href="#how-it-works" className="px-8 py-4 rounded-full border border-white/30 text-white font-medium hover:border-white/60 transition-colors backdrop-blur-sm">
