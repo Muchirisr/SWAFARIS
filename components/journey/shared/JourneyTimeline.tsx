@@ -1,4 +1,5 @@
 // components/journey/shared/JourneyTimeline.tsx
+import Image from "next/image";
 import { getLodgeImagePath } from "@/lib/utils/images";
 import type { JourneyChapter } from "@/types/journey";
 
@@ -13,13 +14,14 @@ export function JourneyTimeline({ chapters }: { chapters: JourneyChapter[] }) {
           {chapters.map((chapter) => (
             <div
               key={`${chapter.lodgeId}-${chapter.dayRange}`}
-              className="relative min-h-[420px] overflow-hidden rounded-[28px] bg-neutral-900"
+              className="group relative min-h-[420px] overflow-hidden rounded-[28px] bg-neutral-900"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={getLodgeImagePath(chapter.lodgeId)}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover"
+                fill
+                sizes="(min-width: 1024px) 768px, 100vw"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/10 to-transparent" />
               <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">

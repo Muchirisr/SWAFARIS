@@ -1,4 +1,5 @@
 // components/journey/shared/ExperienceCardsGrid.tsx
+import Image from "next/image";
 import { getLodgeImagePath } from "@/lib/utils/images";
 import type { ExperienceCard } from "@/types/journey";
 
@@ -11,13 +12,14 @@ export function ExperienceCardsGrid({ cards }: { cards: ExperienceCard[] }) {
         </h2>
         <div className="grid gap-6 md:grid-cols-2">
           {cards.map((card) => (
-            <div key={card.lodgeId} className="overflow-hidden rounded-[28px] bg-neutral-950">
-              <div className="relative h-56">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+            <div key={card.lodgeId} className="group overflow-hidden rounded-[28px] bg-neutral-950">
+              <div className="relative h-56 overflow-hidden">
+                <Image
                   src={getLodgeImagePath(card.lodgeId)}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  fill
+                  sizes="(min-width: 768px) 400px, 100vw"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                 />
               </div>
               <div className="p-6">
