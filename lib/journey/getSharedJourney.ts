@@ -33,6 +33,8 @@ export async function getSharedJourney(shareSlug: string): Promise<JourneyBluepr
 
   if (!row) return null;
 
+  const identitySlug = (row as any).identitySlug as JourneyBlueprint["identitySlug"];
+
   const timeline: JourneyChapter[] = row.chapters.map((chapter) => ({
     dayRange: chapter.dayRange,
     title: chapter.title,
@@ -62,6 +64,7 @@ export async function getSharedJourney(shareSlug: string): Promise<JourneyBluepr
 
   return {
     identityTitle: row.identityTitle,
+    identitySlug,
     journeyTheme: row.journeyTheme,
     journeyPhilosophy: row.journeyPhilosophy,
     compass: row.compass as unknown as JourneyBlueprint["compass"],

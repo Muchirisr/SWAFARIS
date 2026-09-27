@@ -10,7 +10,6 @@ import type {
 } from "@/types/journey";
 
 import { scoreProfile } from "@/lib/stm/scoreProfile";
-import { resolveIdentityTitle } from "@/lib/travelerIdentity/identityLookup";
 import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
 import { sequenceJourney } from "@/lib/jse/sequenceJourney";
@@ -60,14 +59,17 @@ function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): strin
 
 export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise<JourneyBlueprint> {
   const profile = scoreProfile(answers);
- const lodges = await getAllLodges();
+  const primaryIdentity = String(profile.archetypes.primary);
+  const identityTitle = primaryIdentity
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+  const identitySlug = primaryIdentity.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const lodges = await getAllLodges();
   const lodgeMap = new Map(lodges.map((l) => [l.id, l]));
 
   const scores = scoreLodges(profile, lodges);
   const scoreMap = new Map(scores.map((s) => [s.lodgeId, s]));
   const sequence = sequenceJourney(profile, scores, lodges);
-
-  const identityTitle = resolveIdentityTitle(profile.archetypes.primary, profile.archetypes.secondary);
   const compass = buildCompass(profile);
 
   const architecture: JourneyArchitectureStage[] = sequence.entries.map((e) => ({
@@ -114,6 +116,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
 
   return {
     identityTitle,
+    identitySlug,
     journeyTheme: sequence.theme,
     journeyPhilosophy: buildPhilosophy(identityTitle, compass),
     compass,

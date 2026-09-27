@@ -67,6 +67,7 @@ export interface JourneySummary {
  */
 export interface JourneyBlueprint {
   identityTitle: string;              // e.g. "The Conscious Explorer"
+   identitySlug: string; // NEW
   journeyTheme: string;               // e.g. "From exhaustion to wonder."
   journeyPhilosophy: string;          // narrative paragraph, Section 2
   compass: JourneyCompass;            // Section 3

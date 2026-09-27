@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         blueprint: {
           create: {
             identityTitle: blueprint.identityTitle,
+            identitySlug: blueprint.identitySlug,
             journeyTheme: blueprint.journeyTheme,
             journeyPhilosophy: blueprint.journeyPhilosophy,
             compass: blueprint.compass as unknown as Prisma.InputJsonValue,

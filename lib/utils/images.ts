@@ -8,3 +8,6 @@ export function getLodgeImagePath(lodgeId: string): string {
 export function getHeroImagePath(): string {
   return "/images/hero/Hero-safari.jpg";
 }
+export function getIdentityImagePath(slug: string): string {
+  return `/images/identities/${slug}.jpg`;
+}

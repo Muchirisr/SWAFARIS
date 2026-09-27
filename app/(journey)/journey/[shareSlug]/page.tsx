@@ -39,7 +39,7 @@ export default async function SharedJourneyPage({ params }: PageProps) {
         heroLodgeId={heroLodgeId}
       />
       <JourneySectionNav />
-      <JourneyCompassPanel compass={blueprint.compass} />
+      <JourneyCompassPanel compass={blueprint.compass} identityTitle={blueprint.identityTitle} identitySlug={blueprint.identitySlug} />
       <JourneyStory journeyPhilosophy={blueprint.journeyPhilosophy} whyThisFits={blueprint.whyThisFits} />
       <JourneyTimeline chapters={blueprint.timeline} />
       <ExperienceCardsGrid cards={blueprint.experienceCards} />

@@ -186,6 +186,7 @@ model JourneyBlueprint {
   session   OnboardingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   identityTitle     String @map("identity_title")
+  identitySlug      String @map("identity_slug")
   journeyTheme      String @map("journey_theme")
   journeyPhilosophy String @map("journey_philosophy")
   compass           Json
