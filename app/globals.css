@@ -128,11 +128,18 @@
     @apply font-sans;
   }
 }
+
 /* --- Swafaris brand tokens & typography --- */
 :root {
-  --safari-black: #0b0b0c;
-  --savannah-gold: #c9a227;
-  --ivory: #f8f6f1;
+  --gold-light: #faecb4;
+  --gold: #efbf04;
+  --gold-dark: #6c5602;
+}
+
+@theme inline {
+  --color-gold-light: var(--gold-light);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
 }
 
 @layer base {
@@ -149,4 +156,75 @@
 
 .font-body {
   font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* --- Liquid glass surface + gold motion utilities --- */
+.glass {
+  background: rgba(255,255,255,0.045);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.09);
+  transition: border-color 0.7s cubic-bezier(0.16,1,0.3,1), background 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.glass:hover {
+  background: rgba(255,255,255,0.065);
+  border-color: rgba(239,191,4,0.4);
+  transform: translateY(-3px) scale(1.005);
+}
+
+.gold-text {
+  background: linear-gradient(115deg, var(--gold-light) 8%, var(--gold) 45%, var(--gold-dark) 70%, var(--gold) 92%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 7s ease-in-out infinite;
+}
+@keyframes gold-shimmer {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+.gold-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--gold-light) 5%, var(--gold) 45%, var(--gold-dark) 80%, var(--gold) 100%);
+  color: #1a1002;
+  box-shadow:
+    0 1px 1px rgba(255,255,255,0.5) inset,
+    0 -6px 10px -6px rgba(0,0,0,0.35) inset,
+    0 6px 20px -6px rgba(239,191,4,0.45),
+    0 2px 34px -10px rgba(239,191,4,0.26);
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1), box-shadow 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.gold-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.55) 50%, transparent 60%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  transition: background-position 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.gold-btn:hover::after { background-position: -50% 0; }
+.gold-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 1px 1px rgba(255,255,255,0.55) inset,
+    0 -6px 10px -6px rgba(0,0,0,0.4) inset,
+    0 8px 26px -6px rgba(239,191,4,0.55),
+    0 2px 46px -10px rgba(239,191,4,0.34);
+}
+
+.glow-gold {
+  box-shadow: 0 0 34px -14px rgba(239,191,4,0.36), 0 0 1px rgba(239,191,4,0.5);
+  transition: box-shadow 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.glow-gold:hover { box-shadow: 0 0 46px -12px rgba(239,191,4,0.46), 0 0 1px rgba(239,191,4,0.6); }
+
+.wash {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(239,191,4,0.1), transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(108,86,2,0.09), transparent 55%),
+    #0a0a0a;
 }
