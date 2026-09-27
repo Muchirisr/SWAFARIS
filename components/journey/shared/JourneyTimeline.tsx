@@ -13,7 +13,7 @@ export function JourneyTimeline({ chapters }: { chapters: JourneyChapter[] }) {
           {chapters.map((chapter) => (
             <div
               key={`${chapter.lodgeId}-${chapter.dayRange}`}
-              className="relative h-[420px] overflow-hidden rounded-[28px] bg-neutral-900"
+              className="relative min-h-[420px] overflow-hidden rounded-[28px] bg-neutral-900"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -22,7 +22,7 @@ export function JourneyTimeline({ chapters }: { chapters: JourneyChapter[] }) {
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-8">
+              <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">
                 <p className="text-sm font-medium text-amber-300">{chapter.dayRange}</p>
                 <h3 className="mt-1 font-display text-2xl text-neutral-50 md:text-3xl">{chapter.title}</h3>
                 <p className="mt-2 max-w-xl text-neutral-300">{chapter.purpose}</p>
