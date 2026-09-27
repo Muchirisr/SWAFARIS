@@ -10,6 +10,7 @@ import type {
 } from "@/types/journey";
 
 import { scoreProfile } from "@/lib/stm/scoreProfile";
+import { resolveIdentity } from "@/lib/travelerIdentity/identityLookup";
 import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
 import { sequenceJourney } from "@/lib/jse/sequenceJourney";
@@ -39,12 +40,6 @@ function buildCompass(profile: TravelerProfile): JourneyCompass {
     journeyPace: bucket(d.journeyPace, ["Slow Immersion", "Balanced Exploration", "Fast Expedition"]),
     comfortPhilosophy: profile.comfortPhilosophy,
     socialEnergy: bucket(d.socialPreference, ["Private Escape", "Balanced Connection", "Social Exploration"]),
-    // Restoration comes from Recovery Need alone — it's the one STM dimension
-    // that unambiguously measures need-for-rest. Low recovery need = the
-    // traveler wants constant activity; high recovery need = they need deep
-    // renewal. (transformationGoal was dropped from this formula — its scale
-    // conflates "wants rest" and "wants stimulation" into the same high
-    // values, which cancelled out the signal instead of reinforcing it.)
     restoration: bucket(d.recoveryNeed, ["Constant Activity", "Balanced Renewal", "Deep Renewal"]),
   };
 }
@@ -59,11 +54,10 @@ function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): strin
 
 export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise<JourneyBlueprint> {
   const profile = scoreProfile(answers);
-  const primaryIdentity = String(profile.archetypes.primary);
-  const identityTitle = primaryIdentity
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-  const identitySlug = primaryIdentity.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const { title: identityTitle, slug: identitySlug } = resolveIdentity(
+    profile.archetypes.primary,
+    profile.archetypes.secondary
+  );
   const lodges = await getAllLodges();
   const lodgeMap = new Map(lodges.map((l) => [l.id, l]));
 

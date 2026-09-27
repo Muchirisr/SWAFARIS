@@ -6,17 +6,17 @@ import type { TravelerArchetype } from "@/types/common";
 type Identity = { slug: string; title: string };
 
 const IDENTITIES: Record<TravelerArchetype, Identity> = {
-  Families: { slug: "connected-wanderer", title: "The Connected Wanderer" },
-  Honeymooners: { slug: "romantic-voyager", title: "The Romantic Voyager" },
-  "First-Time Safari Travelers": { slug: "awakening-explorer", title: "The Awakening Explorer" },
-  "Bleisure Explorers": { slug: "balanced-nomad", title: "The Balanced Nomad" },
-  "Social Explorers": { slug: "kindred-traveler", title: "The Kindred Traveler" },
-  "Slow Travelers": { slug: "conscious-explorer", title: "The Conscious Explorer" },
-  "Solo Explorers": { slug: "solitary-wanderer", title: "The Solitary Wanderer" },
-  "Nature Photographers": { slug: "patient-observer", title: "The Patient Observer" },
-  "Luxury Adventurers": { slug: "bold-adventurer", title: "The Bold Adventurer" },
-  "Burned-Out Executives": { slug: "restored-explorer", title: "The Restored Explorer" },
-  Students: { slug: "curious-wayfarer", title: "The Curious Wayfarer" },
+  Families: { slug: "anchor", title: "The Anchor" },
+  Honeymooners: { slug: "devoted-dreamer", title: "The Devoted Dreamer" },
+  "First-Time Safari Travelers": { slug: "first-spark", title: "The First Spark" },
+  "Bleisure Explorers": { slug: "threshold-walker", title: "The Threshold Walker" },
+  "Social Explorers": { slug: "gatherer", title: "The Gatherer" },
+  "Slow Travelers": { slug: "deep-noticer", title: "The Deep Noticer" },
+  "Solo Explorers": { slug: "lone-signal", title: "The Lone Signal" },
+  "Nature Photographers": { slug: "quiet-witness", title: "The Quiet Witness" },
+  "Luxury Adventurers": { slug: "untamed-elite", title: "The Untamed Elite" },
+  "Burned-Out Executives": { slug: "reclaimer", title: "The Reclaimer" },
+  Students: { slug: "hungry-mind", title: "The Hungry Mind" },
 };
 
 // Combination overrides refine the identity when a specific primary+secondary
@@ -24,8 +24,8 @@ const IDENTITIES: Record<TravelerArchetype, Identity> = {
 const COMBO_OVERRIDES: Partial<Record<string, Identity>> = {
   "Burned-Out Executives|Slow Travelers": IDENTITIES["Burned-Out Executives"],
   "Slow Travelers|Burned-Out Executives": IDENTITIES["Burned-Out Executives"],
-  "Honeymooners|Luxury Adventurers": { slug: "intimate-adventurer", title: "The Intimate Adventurer" },
-  "Luxury Adventurers|Nature Photographers": { slug: "bold-observer", title: "The Bold Observer" },
+  "Honeymooners|Luxury Adventurers": { slug: "private-world", title: "The Private World" },
+  "Luxury Adventurers|Nature Photographers": { slug: "sovereign-eye", title: "The Sovereign Eye" },
 };
 
 export function resolveIdentity(
