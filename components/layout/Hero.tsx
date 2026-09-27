@@ -1,3 +1,4 @@
+// components/layout/Hero.tsx
 "use client";
 
 import Image from "next/image";
@@ -7,7 +8,7 @@ import { getHeroImagePath } from "@/lib/utils/images";
 
 export function Hero() {
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center justify-center">
+    <section className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden flex items-center justify-center">
       <motion.div
         initial={{ scale: 1.08 }}
         animate={{ scale: 1 }}
@@ -40,7 +41,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.6 }}
-          className="font-display text-5xl md:text-7xl lg:text-8xl font-medium leading-[1.05] mb-6 text-white"
+          className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-medium leading-[1.05] mb-6 text-white"
         >
           Discover Kenya,<br />your way.
         </motion.h1>
