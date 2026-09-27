@@ -42,19 +42,19 @@ export default function BlueprintPage() {
       <Section className="pt-24 pb-16 text-center">
         <Container>
           <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6">Your Travel Identity</p>
-          <h1 className="font-display text-4xl md:text-7xl font-medium mb-8">{data.identityTitle}</h1>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-medium mb-8">{data.identityTitle}</h1>
         </Container>
       </Section>
 
       <Section className="bg-neutral-900">
-        <Container className="max-w-2xl text-center">
+        <Container maxWidth="max-w-2xl" className="text-center">
           <h2 className="text-lg text-amber-400 uppercase tracking-[0.2em] mb-6">Journey Philosophy</h2>
           <p className="text-xl md:text-2xl text-neutral-200 leading-relaxed font-light">{data.journeyPhilosophy}</p>
         </Container>
       </Section>
 
       <Section>
-        <Container className="max-w-xl">
+        <Container maxWidth="max-w-xl">
           <h2 className="text-lg text-amber-400 uppercase tracking-[0.2em] mb-10 text-center">Your Journey Compass</h2>
           <CompassRow label="Adventure" left="Quiet Exploration" right="Wild Adventure" value={data.compass.adventure} />
           <CompassRow label="Journey Pace" left="Slow Immersion" right="Fast Expedition" value={data.compass.journeyPace} />
@@ -69,7 +69,7 @@ export default function BlueprintPage() {
       </Section>
 
       <Section className="bg-neutral-900">
-        <Container className="max-w-2xl text-center">
+        <Container maxWidth="max-w-2xl" className="text-center">
           <h2 className="text-lg text-amber-400 uppercase tracking-[0.2em] mb-6">Why This Journey Fits You</h2>
           <p className="text-lg text-neutral-300 leading-relaxed">{data.whyThisFits}</p>
         </Container>

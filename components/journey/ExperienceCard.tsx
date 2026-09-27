@@ -26,6 +26,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
           src={getLodgeImagePath(card.lodgeId)}
           alt={card.name}
           fill
+          sizes="(min-width: 768px) 50vw, 100vw"
           className="object-cover transition-transform duration-[2000ms] group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent" />
