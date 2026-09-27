@@ -1,11 +1,14 @@
+// app/(journey)/blueprint/page.tsx
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useJourney } from "@/components/providers/JourneyProvider";
 import { sampleBlueprint } from "@/config/demo";
 import { Container } from "@/components/layout/Container";
 import { ExperienceCard } from "@/components/journey/ExperienceCard";
 import { Section } from "@/components/layout/Section";
+import { getIdentityImagePath } from "@/lib/utils/images";
 
 const POSITION_MAP: Record<string, string> = {
   "Quiet Exploration": "10%", "Balanced Exploration": "50%", "Wild Adventure": "90%",
@@ -39,8 +42,18 @@ export default function BlueprintPage() {
 
   return (
     <main className="bg-neutral-950 min-h-screen">
-      <Section className="pt-24 pb-16 text-center">
-        <Container>
+      <Section className="relative overflow-hidden pt-24 pb-16 text-center">
+        <div className="absolute inset-0">
+          <Image
+            src={getIdentityImagePath(data.identitySlug)}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover opacity-25 blur-[2px]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-neutral-950/85 to-neutral-950" />
+        </div>
+        <Container className="relative z-10">
           <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6">Your Travel Identity</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-medium mb-8">{data.identityTitle}</h1>
         </Container>
