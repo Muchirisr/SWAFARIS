@@ -20,7 +20,7 @@ export default function TimelinePage() {
       </Section>
 
       <Section>
-        <Container className="max-w-2xl">
+        <Container maxWidth="max-w-2xl">
           <div className="relative border-l border-neutral-800 pl-8 space-y-16">
             {data.timeline.map((chapter) => (
               <div key={chapter.lodgeId} className="relative">
