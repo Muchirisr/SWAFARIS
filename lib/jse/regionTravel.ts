@@ -3,7 +3,8 @@
 // Pure data + pure functions. No DB access: zones are mapped in code by lodge id.
 //
 // Model:
-//   - 14 zones, a road-hours matrix (hours_min / hours_max) for all 91 pairs.
+//   - 15 zones, a road-hours matrix (hours_min / hours_max) for all 105 pairs
+//     (91 base pairs + 14 zone-15 cells added when Mara East was split, 2026-10-03).
 //   - Planning hours = min + 0.75 * (max - min), computed HERE (Gemini's
 //     planning column is ignored).
 //   - Tiers (1 <=3h, 2 <=5h, 3 >5h) are for hard caps and wording ONLY.
@@ -13,7 +14,8 @@
 //   - UNPLACED lodges stay in the DB but are excluded from generated routes.
 
 // ---------------------------------------------------------------- zones
-export type ZoneId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+// Zone ids are labels, not an ordering: 15 (Mara Central) is a geographic neighbour of 8 and 9.
+export type ZoneId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
 export const ZONES: Record<ZoneId, string> = {
   1: "Nairobi",
@@ -23,13 +25,14 @@ export const ZONES: Record<ZoneId, string> = {
   5: "Laikipia South",
   6: "Laikipia North/West",
   7: "Samburu",
-  8: "Mara East/Central",
+  8: "Mara East (Oloolaimutia/Siana)",
   9: "Mara North/West",
   10: "Amboseli",
   11: "Tsavo West",
   12: "Tsavo East",
   13: "Coast South",
   14: "Coast North",
+  15: "Mara Central (Talek)",
 };
 
 // ---------------------------------------------------------------- tuning
@@ -43,6 +46,7 @@ const PLANNING_WEIGHT = 0.75; // planning = min + 0.75 * (max - min)
 type Row = readonly [ZoneId, ZoneId, number, number]; // from, to, hours_min, hours_max
 
 // Gemini's 91 base pairs (hours only; its planning/confidence columns ignored).
+// Zone 15 is NOT in this table: its 14 cells live in ZONE15_CELLS below.
 const BASE_MATRIX: ReadonlyArray<Row> = [
   [1, 2, 1.75, 2.75], [1, 3, 2.75, 4.0], [1, 4, 2.5, 3.5], [1, 5, 3.25, 4.5],
   [1, 6, 4.5, 6.0], [1, 7, 5.0, 6.5], [1, 8, 4.5, 6.0], [1, 9, 5.0, 6.5],
@@ -97,14 +101,18 @@ const OVERRIDES: ReadonlyArray<Override> = [
   { from: 2, to: 4, min: 3.5, max: 4.5 },
   { from: 2, to: 5, min: 3.0, max: 4.0 },
   { from: 2, to: 7, min: 5.25, max: 6.5 },
-  { from: 2, to: 8, min: 4.25, max: 5.5, provisional: true, note: "Newer sources say 4.5-5.5 (and one says 5-7). Tier 3 either way." },
-  { from: 2, to: 9, min: 4.5, max: 5.5, provisional: true },
+  { from: 2, to: 8, min: 4.25, max: 5.5, provisional: true,
+    note: "2026-10-03: Maps weekday 9:00 about 3.75-4.5h, lifted to match the Nairobi anchor. Triangulated, not measured. Tier 3." },
+  { from: 2, to: 9, min: 4.75, max: 6.0, provisional: true,
+    note: "Mara East cell + 0.5h (conservancy side). Thin evidence; Fairmont is mostly reached by air." },
   { from: 3, to: 4, min: 3.0, max: 3.75 },
   { from: 3, to: 5, min: 2.75, max: 3.75 },
   { from: 3, to: 6, min: 4.75, max: 6.25 },
   { from: 3, to: 7, min: 4.5, max: 5.5 },
-  { from: 3, to: 8, min: 4.0, max: 5.5, provisional: true, note: "Newer sources say 4.5-5.5 (one says ~5.5 point estimate). Tier 3 either way." },
-  { from: 3, to: 9, min: 4.5, max: 5.5, provisional: true },
+  { from: 3, to: 8, min: 4.5, max: 6.0, provisional: true,
+    note: "2026-10-03: Maps weekday 9:00 about 4.07-5.0h, same lift. Mau Narok route. Tier 3." },
+  { from: 3, to: 9, min: 5.0, max: 6.5, provisional: true,
+    note: "Mara East cell + 0.5h. Thin evidence." },
   { from: 4, to: 6, min: 3.0, max: 4.25 },
   { from: 4, to: 7, min: 3.0, max: 4.0 },
   { from: 5, to: 6, min: 2.0, max: 3.0 },
@@ -116,12 +124,36 @@ const OVERRIDES: ReadonlyArray<Override> = [
   { from: 13, to: 14, min: 3.0, max: 4.0 },
 ];
 
+// Zone 15 split from zone 8 on 2026-10-03 (founder-approved, 15 zones / 105 pairs).
+// DERIVED, not measured: each cell = the matching zone-8 cell + 0.5h, the Talek-vs-Sekenani
+// gate gap. The two intra-Mara cells are weakly sourced. All REQUIRES_VERIFICATION.
+const Z15 = "Derived: zone-8 cell + 0.5h (Talek gate ~0.5h beyond Sekenani). Not measured.";
+const ZONE15_CELLS: ReadonlyArray<Override> = [
+  { from: 1, to: 15, min: 5.25, max: 6.5, provisional: true, note: Z15 },
+  { from: 2, to: 15, min: 4.75, max: 6.0, provisional: true, note: Z15 },
+  { from: 3, to: 15, min: 5.0, max: 6.5, provisional: true, note: Z15 },
+  { from: 4, to: 15, min: 6.5, max: 8.0, provisional: true, note: Z15 },
+  { from: 5, to: 15, min: 7.0, max: 8.5, provisional: true, note: Z15 },
+  { from: 6, to: 15, min: 7.75, max: 9.5, provisional: true, note: Z15 },
+  { from: 7, to: 15, min: 8.75, max: 10.75, provisional: true, note: Z15 },
+  { from: 8, to: 15, min: 1.0, max: 2.0, provisional: true,
+    note: "Eastern boundary to Talek side, inside the reserve. Weak sources." },
+  { from: 9, to: 15, min: 1.0, max: 2.0, provisional: true,
+    note: "Talek side to Olare Orok/Aitong conservancies. Weak sources." },
+  { from: 10, to: 15, min: 8.0, max: 10.0, provisional: true, note: Z15 },
+  { from: 11, to: 15, min: 8.5, max: 10.5, provisional: true, note: Z15 },
+  { from: 12, to: 15, min: 9.75, max: 12.0, provisional: true, note: Z15 },
+  { from: 13, to: 15, min: 12.0, max: 15.0, provisional: true, note: Z15 },
+  { from: 14, to: 15, min: 12.5, max: 15.5, provisional: true,
+    note: Z15 + " Ties MAX_LEG_HOURS exactly (14.75h)." },
+];
+
 export interface ZoneLeg {
   min: number;
   max: number;
   planning: number;
   tier: 1 | 2 | 3;
-  source: "base" | "researched";
+  source: "base" | "researched" | "derived";
   provisional: boolean;
   note?: string;
 }
@@ -154,7 +186,23 @@ const MATRIX: Map<string, ZoneLeg> = (() => {
       source: "researched", provisional: o.provisional ?? false, note: o.note,
     });
   }
+  for (const o of ZONE15_CELLS) {
+    const planning = planningHours(o.min, o.max);
+    m.set(key(o.from, o.to), {
+      min: o.min, max: o.max, planning, tier: tierOf(planning),
+      source: "derived", provisional: o.provisional ?? false, note: o.note,
+    });
+  }
   return m;
+})();
+
+// Completeness check: adding a zone silently risks a missing pair that would only crash at runtime.
+(() => {
+  const ids = Object.keys(ZONES).map(Number) as ZoneId[];
+  for (let i = 0; i < ids.length; i++)
+    for (let j = i + 1; j < ids.length; j++)
+      if (!MATRIX.has(key(ids[i], ids[j])))
+        throw new Error(`regionTravel: missing matrix pair ${ids[i]}-${ids[j]}`);
 })();
 
 /** Zone-to-zone road leg. Same zone returns zero hours (offsets and MIN_LEG_HOURS apply in legHours). */
@@ -215,12 +263,14 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   // for southern/western origins. SIMPLIFICATION (founder-accepted): one scalar
   // offset also applies to legs toward Samburu/Laikipia South, where it understates travel.
   "suyian-lodge": { zone: 6, offset: -1.5 },
-  // Mara East/Central (8)
+  // Mara East (8): Oloolaimutia / Siana eastern boundary
   "swafaris_ke_mara_explore_nature_001": { zone: 8 }, "swafaris_ke_mara_lenchada_002": { zone: 8 },
   "alama-camp-mara": { zone: 8 }, "enchoro-wildlife-camp": { zone: 8 },
-  "enkorok-mara-camp": { zone: 8 }, "entim-mara-camp": { zone: 8 },
-  "entumoto-safari-camp": { zone: 8 }, "mara-intrepids": { zone: 8 },
-  "mara-olodare-camp": { zone: 8 }, "zebra-plains-mara-camp": { zone: 8 },
+  "enkorok-mara-camp": { zone: 8 }, "entumoto-safari-camp": { zone: 8 },
+  "mara-olodare-camp": { zone: 8 },
+  // Mara Central (15): Talek side. Entim is a judgment placement (DB lists Sekenani and Talek gates).
+  "entim-mara-camp": { zone: 15 }, "mara-intrepids": { zone: 15 },
+  "zebra-plains-mara-camp": { zone: 15 },
   // Mara North/West (9)
   "fairmont-mara-safari-club": { zone: 9 }, "mahali-mzuri": { zone: 9 },
   // Nairobi (1)
@@ -284,4 +334,4 @@ export function legHours(fromId: string, toId: string): LodgeLeg | null {
 }
 
 // ---------------------------------------------------------------- exports for tests/audits
-export const __testing = { BASE_MATRIX, OVERRIDES, MATRIX };
+export const __testing = { BASE_MATRIX, OVERRIDES, ZONE15_CELLS, MATRIX };
