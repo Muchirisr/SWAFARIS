@@ -4,16 +4,21 @@
 // against road travel, instead of taking the best-scoring lodge per act in isolation.
 //
 // Hard rules (the first two are lifted ONLY if no route exists, in this order):
-//   1. at most 1 long (tier-3) road leg per route (2 on trips of 10+ days)
+//   1. at most 1 long (tier-3) road leg per route (2 on trips of 10+ days). The arrival leg
+//      (Nairobi to the first lodge) counts toward this cap.
 //   2. each zone appears at most once per route. If that is impossible, a zone may repeat ONLY
 //      in consecutive stops (two lodges in one region stay together, never split by another region).
 // Never lifted: no single leg longer than MAX_LEG_HOURS, and a zone is never revisited after leaving it.
 //
 // Objective for a route (higher is better):
 //   sum(lodge score - act-fit penalty)
-//   - TRAVEL_WEIGHT * sum(leg planning hours)      (continuous hours, never tiers)
+//   - TRAVEL_WEIGHT * sum(leg planning hours, including the arrival leg)   (continuous hours, never tiers)
 //   - SAME_ZONE_PENALTY * (consecutive stops in the same zone; only matters if rule 2 was lifted)
 // Tiers are used only for hard caps and wording.
+//
+// Arrival: the traveler is assumed to land in Nairobi (JKIA). The Nairobi-to-first-lodge leg is
+// priced like any other leg (hours, tier-3 cap, MAX_LEG_HOURS, provisional flag), so a route cannot
+// start in a far zone for free. A first stop in Nairobi costs nothing. The departure leg is NOT modeled.
 //
 // STM -> SME stay untouched; this file keeps the public `sequenceJourney` signature
 // (extra options are optional) so lib/sre/buildBlueprint.ts needs no change.
@@ -23,7 +28,19 @@ import type { Lodge } from "@/types/edf";
 import type { CompatibilityScore } from "@/types/sme";
 import type { JourneyAct, JourneySequence, JourneySequenceEntry } from "@/types/jse";
 import type { JourneyRole } from "@/types/common";
-import { legHours, zoneOf, type ZoneId } from "@/lib/jse/regionTravel";
+import { legHours, MIN_LEG_HOURS, offsetOf, zoneLeg, zoneOf, type ZoneId } from "@/lib/jse/regionTravel";
+
+function arrivalLegHours(lodgeId: string): { hours: number; tier: 1 | 2 | 3; provisional: boolean } | null {
+  const toZone = zoneOf(lodgeId);
+  if (toZone === null) return null;
+  const leg = zoneLeg(1 as ZoneId, toZone);
+  const hours = Math.max(MIN_LEG_HOURS, leg.planning + offsetOf(lodgeId));
+  return {
+    hours,
+    tier: hours <= 3 ? 1 : hours <= 5 ? 2 : 3,
+    provisional: leg.provisional,
+  };
+}
 
 const ACT_ORDER: JourneyAct[] = ["arrival", "immersion", "climax", "reflection", "farewell"];
 
@@ -50,7 +67,7 @@ const ARC_WORD: Record<JourneyAct, string> = {
 // persona comparison script - NOT researched data.
 const NEIGHBOR_ACT_PENALTY = 8;    // lodge's native act is one step from the slot's act
 const EXTRA_ACT_STEP_PENALTY = 20; // each further step (keeps routes always buildable)
-const TRAVEL_WEIGHT = 4;           // points lost per planning hour on the road
+export const TRAVEL_WEIGHT = 4;    // points lost per planning hour on the road (default; tunable per call)
 const SAME_ZONE_PENALTY = 10;      // only applies when consecutive same-zone stops are allowed
 const CANDIDATES_PER_ZONE = 3;     // per act slot, keep the best N lodges per zone
 const BEAM_WIDTH = 400;            // distinct zone-sequence partial routes kept per step
@@ -58,10 +75,10 @@ const DEFAULT_MAX_ROUTES = 5;
 
 /**
  * Hard ceiling on any single road leg, in planning hours. Founder intent: a safety ceiling that
- * must NOT limit a real journey. 14.75h is the longest zone pair in the matrix today (Samburu or
- * Mara North/West to Coast North). Lowering it makes long inland-to-coast road legs unreachable
- * (14.25 would block only those two pairs; 14.0 would also block Mara East to Coast North).
- * Never lifted by the search.
+ * must NOT limit a real journey. 14.75h is the longest zone pair in the matrix today (Samburu,
+ * Mara North/West or Mara Central to Coast North). Lowering it makes long inland-to-coast road
+ * legs unreachable (14.25 would block those three pairs; 14.0 would also block Mara East to Coast
+ * North). Any future increase to a 14.75h cell needs this raised. Never lifted by the search.
  */
 export const MAX_LEG_HOURS = 14.75;
 
@@ -120,6 +137,8 @@ export interface SequenceOptions {
   excludeSignatures?: string[];
   /** How many ranked routes to return. Default 5. */
   maxRoutes?: number;
+  /** Override TRAVEL_WEIGHT (score points lost per road hour). For tuning scripts only; leave unset in the app. */
+  travelWeight?: number;
 }
 
 export interface RouteLeg {
@@ -130,13 +149,27 @@ export interface RouteLeg {
   provisional: boolean;
 }
 
+/** The Nairobi-to-first-lodge leg. Priced and counted toward the long-leg cap, but kept apart from `legs`. */
+export interface ArrivalLeg {
+  toLodgeId: string;
+  hours: number;
+  tier: 1 | 2 | 3;
+  provisional: boolean;
+}
+
 export interface RankedRoute {
   sequence: JourneySequence;
   /** Zone sequence, e.g. "1>10>4". Used to keep re-do routes distinct. */
   signature: string;
   stops: number;
+  /** Legs between stops only: legs[i] runs from stop i to stop i+1. The arrival leg is separate. */
   legs: RouteLeg[];
+  /** Nairobi to the first lodge. */
+  arrivalLeg: ArrivalLeg;
+  /** Road hours between stops only (arrival excluded). */
   totalRoadHours: number;
+  /** Road hours between stops plus the arrival leg. */
+  totalRoadHoursWithArrival: number;
   /** Set when stops exceed the recommended count for this trip length and pace. */
   fatigueNote: string | null;
   usesProvisionalLegs: boolean;
@@ -185,7 +218,9 @@ function candidatesForAct(
   return out;
 }
 
-function search(slotCandidates: Candidate[][], maxTier3: number, zonesOnce: boolean): Partial[] {
+function search(
+  slotCandidates: Candidate[][], maxTier3: number, zonesOnce: boolean, travelWeight: number
+): Partial[] {
   // zonesOnce=true: a zone may appear once. false: a zone may repeat only immediately after itself (never revisited).
   let beam: Partial[] = [{ picks: [], value: 0, tier3: 0, provisional: false, key: "", tieKey: "" }];
 
@@ -205,9 +240,18 @@ function search(slotCandidates: Candidate[][], maxTier3: number, zonesOnce: bool
           if (leg.hours > MAX_LEG_HOURS) continue; // hard ceiling, never lifted
           if (leg.tier === 3) tier3 += 1;
           if (tier3 > maxTier3) continue;
-          value -= TRAVEL_WEIGHT * leg.hours;
+          value -= travelWeight * leg.hours;
           if (prev.zone === c.zone) value -= SAME_ZONE_PENALTY;
           provisional = provisional || leg.provisional;
+        } else {
+          // First stop: price the arrival leg from Nairobi like any other leg.
+          const arrival = arrivalLegHours(c.lodgeId);
+          if (!arrival) continue; // unplaced lodge: never routable
+          if (arrival.hours > MAX_LEG_HOURS) continue; // hard ceiling, never lifted
+          if (arrival.tier === 3) tier3 += 1;
+          if (tier3 > maxTier3) continue;
+          value -= travelWeight * arrival.hours;
+          provisional = provisional || arrival.provisional;
         }
         const key = p.key ? `${p.key}>${c.zone}` : `${c.zone}`;
         const tieKey = p.tieKey ? `${p.tieKey}|${c.lodgeId}` : c.lodgeId;
@@ -260,6 +304,7 @@ export function rankJourneyRoutes(
   // Strictest first. The long-leg cap is lifted before the zone rule. Never lifted: MAX_LEG_HOURS and
   // "no revisiting a zone after leaving it". Any lodge set that works scattered also works grouped
   // by zone, so grouped repeats are always reachable and no scattered fallback is needed.
+  const travelWeight = options.travelWeight ?? TRAVEL_WEIGHT;
   const cap = range.totalDays >= 10 ? 2 : 1;
   const attempts = [
     { zonesOnce: true, cap, zoneRelaxed: false, capRelaxed: false },
@@ -271,7 +316,7 @@ export function rankJourneyRoutes(
   let capRelaxed = false;
   let zoneRelaxed = false;
   for (const a of attempts) {
-    partials = search(slotCandidates, a.cap, a.zonesOnce);
+    partials = search(slotCandidates, a.cap, a.zonesOnce, travelWeight);
     if (partials.length > 0) { capRelaxed = a.capRelaxed; zoneRelaxed = a.zoneRelaxed; break; }
   }
 
@@ -305,6 +350,13 @@ export function rankJourneyRoutes(
       });
     }
 
+    const firstId = p.picks[0].lodgeId;
+    const arrival = arrivalLegHours(firstId)!;
+    const arrivalLeg: ArrivalLeg = {
+      toLodgeId: firstId, hours: arrival.hours, tier: arrival.tier, provisional: arrival.provisional,
+    };
+    const interStopHours = legs.reduce((s, l) => s + l.hours, 0);
+
     const avgDays = (range.totalDays / stops).toFixed(1);
     const fatigueNote = stops > range.recommended
       ? `${stops} stops in ${range.totalDays} days leaves about ${avgDays} days per stop; ${range.recommended} is recommended for your pace.`
@@ -319,7 +371,9 @@ export function rankJourneyRoutes(
       signature: p.key,
       stops,
       legs,
-      totalRoadHours: Math.round(legs.reduce((s, l) => s + l.hours, 0) * 100) / 100,
+      arrivalLeg,
+      totalRoadHours: Math.round(interStopHours * 100) / 100,
+      totalRoadHoursWithArrival: Math.round((interStopHours + arrival.hours) * 100) / 100,
       fatigueNote,
       usesProvisionalLegs: p.provisional,
       longLegCapRelaxed: capRelaxed,
