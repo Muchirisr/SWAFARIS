@@ -12,6 +12,12 @@
 //   - Each lodge has an optional access offset in hours (default 0, may be
 //     negative) added to its zone's travel time.
 //   - UNPLACED lodges stay in the DB but are excluded from generated routes.
+//
+// Zone 1 anchor (KNOWN LIMITATION): treated as "Nairobi, city-side". Whether the original matrix
+// anchored on JKIA or the city centre is unconfirmed. Travelers land at JKIA, which sits on the
+// south-east (Mombasa Road) side, so JKIA is likely shorter toward Tsavo/Amboseli and longer toward
+// Naivasha/Mara/Nakuru; magnitude unmeasured (guess 0.3-1.0h, i.e. 1-4 points at weight 4).
+// Not corrected yet; revisit with measured JKIA readings.
 
 // ---------------------------------------------------------------- zones
 // Zone ids are labels, not an ordering: 15 (Mara Central) is a geographic neighbour of 8 and 9.
@@ -91,13 +97,13 @@ interface Override {
 // The 26 researched boundary cells. These REPLACE the base row of the same pair.
 const OVERRIDES: ReadonlyArray<Override> = [
   { from: 1, to: 3, min: 2.5, max: 3.5 },
-  { from: 1, to: 4, min: 2.5, max: 3.25, provisional: true,
-    note: "KNIFE-EDGE tier 1/2 (planning 3.06h). A 2.0-2.5h free-flow figure exists; awaiting Google Maps weekday 9:00 reading." },
+  { from: 1, to: 4, min: 2.5, max: 3.5, provisional: true,
+    note: "Operator pages give Nyeri 2.5-3.5h and Mweiga 3.0-3.5h from the city centre. Planning 3.25h (tier 2). Awaiting a Maps reading." },
   { from: 1, to: 6, min: 5.5, max: 7.0 },
   { from: 1, to: 8, min: 4.75, max: 6.0 },
   { from: 1, to: 11, min: 3.5, max: 4.5 },
-  { from: 1, to: 12, min: 4.0, max: 5.25,
-    note: "KNIFE-EDGE tier 2/3: 4.0-5.25 -> 4.94h (tier 2); a 4.0-5.5 source -> 5.13h (tier 3)." },
+  { from: 1, to: 12, min: 4.5, max: 5.75, provisional: true,
+    note: "2026-10-03: recalibrated. Voi Gate sources cluster at 4.5-6h (2026 guide 4.5-5.5h, operator 5-6h; a 6-8h figure includes stops and was discounted). Tier 3 on every credible reading. Awaiting a real Maps reading." },
   { from: 2, to: 4, min: 3.5, max: 4.5 },
   { from: 2, to: 5, min: 3.0, max: 4.0 },
   { from: 2, to: 7, min: 5.25, max: 6.5 },
@@ -330,6 +336,24 @@ export function legHours(fromId: string, toId: string): LodgeLeg | null {
   if (za === null || zb === null) return null;
   const leg = zoneLeg(za, zb);
   const hours = Math.max(MIN_LEG_HOURS, leg.planning + offsetOf(fromId) + offsetOf(toId));
+  return { hours, tier: tierOf(hours), provisional: leg.provisional };
+}
+
+// ---------------------------------------------------------------- arrival leg
+/** The traveler is assumed to land in Nairobi (JKIA); the arrival leg runs from this zone. */
+export const ARRIVAL_ZONE: ZoneId = 1;
+
+/**
+ * Road hours from the Nairobi anchor to a lodge, priced like any other leg so a route cannot
+ * start in a far zone for free. A first stop in Nairobi costs 0 (no MIN_LEG_HOURS floor here:
+ * the airport transfer is not counted). Returns null if the lodge is unplaced.
+ * The departure leg is NOT modeled.
+ */
+export function arrivalLegHours(toId: string): LodgeLeg | null {
+  const z = zoneOf(toId);
+  if (z === null) return null;
+  const leg = zoneLeg(ARRIVAL_ZONE, z);
+  const hours = Math.max(0, leg.planning + offsetOf(toId));
   return { hours, tier: tierOf(hours), provisional: leg.provisional };
 }
 
