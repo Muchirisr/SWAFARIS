@@ -3,12 +3,20 @@
 // now geography-aware. Picks a ROUTE (a lodge per act) by trading compatibility
 // against road travel, instead of taking the best-scoring lodge per act in isolation.
 //
-// Hard rules (the first two are lifted ONLY if no route exists, in this order):
+// Hard rules (lifted ONLY if no route exists, in this order):
 //   1. at most 1 long (tier-3) road leg per route (2 on trips of 10+ days). The arrival leg
 //      (Nairobi to the first lodge) counts toward this cap.
 //   2. each zone appears at most once per route. If that is impossible, a zone may repeat ONLY
 //      in consecutive stops (two lodges in one region stay together, never split by another region).
-// Never lifted: no single leg longer than MAX_LEG_HOURS, and a zone is never revisited after leaving it.
+//   3. at most MAX_LODGES_PER_REGION (2) lodges per destination region (the Mara is one region across
+//      zones 8, 9 and 15), and a region is never revisited after leaving it.
+//   4. no doubling back: see doublesBack(). Never Naivasha > Nairobi > Nakuru.
+//   5. budget: no lodge more than MAX_TIERS_ABOVE_BUDGET (1) tier above the traveler's stated budget
+//      (Value sees Value + Mid-range, ... Luxury and Ultra Luxury see everything). Lodges UNDER budget stay
+//      allowed (the SME already scores comfort fit). A lodge with an unknown tier is excluded and logged.
+//      Lifted LAST of all, and the route is flagged so the interface can warn the traveler.
+// Never lifted: no single leg longer than MAX_LEG_HOURS, a zone is never revisited after leaving it,
+// and Nairobi (the gateway zone) lodges may only be the FIRST stop.
 //
 // Objective for a route (higher is better):
 //   sum(lodge score - act-fit penalty)
@@ -18,7 +26,10 @@
 //
 // Arrival: the traveler is assumed to land in Nairobi (JKIA). The Nairobi-to-first-lodge leg is
 // priced like any other leg (hours, tier-3 cap, MAX_LEG_HOURS, provisional flag), so a route cannot
-// start in a far zone for free. A first stop in Nairobi costs nothing. The departure leg is NOT modeled.
+// start in a far zone for free. The departure leg is NOT modeled.
+//
+// Gateway night: a Nairobi lodge as the first stop is a 1-night gateway stay (GATEWAY_STAY_DAYS).
+// It still counts as a stop; the days it frees go to the other stops, climax first.
 //
 // STM -> SME stay untouched; this file keeps the public `sequenceJourney` signature
 // (extra options are optional) so lib/sre/buildBlueprint.ts needs no change.
@@ -28,23 +39,12 @@ import type { Lodge } from "@/types/edf";
 import type { CompatibilityScore } from "@/types/sme";
 import type { JourneyAct, JourneySequence, JourneySequenceEntry } from "@/types/jse";
 import type { JourneyRole } from "@/types/common";
-import { legHours, MIN_LEG_HOURS, offsetOf, zoneLeg, zoneOf, type ZoneId } from "@/lib/jse/regionTravel";
-
-function arrivalLegHours(lodgeId: string): { hours: number; tier: 1 | 2 | 3; provisional: boolean } | null {
-  const toZone = zoneOf(lodgeId);
-  if (toZone === null) return null;
-  const leg = zoneLeg(1 as ZoneId, toZone);
-  const hours = Math.max(MIN_LEG_HOURS, leg.planning + offsetOf(lodgeId));
-  return {
-    hours,
-    tier: hours <= 3 ? 1 : hours <= 5 ? 2 : 3,
-    provisional: leg.provisional,
-  };
-}
+import { ARRIVAL_ZONE, arrivalLegHours, legHours, regionOfZone, zoneOf, type ZoneId } from "@/lib/jse/regionTravel";
+import { budgetTierIndex } from "@/lib/ontology/vocabulary";
 
 const ACT_ORDER: JourneyAct[] = ["arrival", "immersion", "climax", "reflection", "farewell"];
 
-const ROLE_TO_ACT: Record<JourneyRole, JourneyAct> = {
+export const ROLE_TO_ACT: Record<JourneyRole, JourneyAct> = {
   "Opening Immersion": "arrival",
   "Adventure Peak": "immersion",
   "Safari Climax": "climax",
@@ -67,11 +67,15 @@ const ARC_WORD: Record<JourneyAct, string> = {
 // persona comparison script - NOT researched data.
 const NEIGHBOR_ACT_PENALTY = 8;    // lodge's native act is one step from the slot's act
 const EXTRA_ACT_STEP_PENALTY = 20; // each further step (keeps routes always buildable)
-export const TRAVEL_WEIGHT = 4;    // points lost per planning hour on the road (default; tunable per call)
+const TRAVEL_WEIGHT = 3;           // points lost per planning hour on the road (4 -> 3 on 2026-10-06: sweep on the corrected lodge pool)
+const MAX_TIERS_ABOVE_BUDGET = 1;  // founder rule (2026-10-07): a lodge may sit at most 1 tier above the stated budget
+const MAX_LODGES_PER_REGION = 2;   // founder rule: no more than 2 lodges in one destination region per route
 const SAME_ZONE_PENALTY = 10;      // only applies when consecutive same-zone stops are allowed
 const CANDIDATES_PER_ZONE = 3;     // per act slot, keep the best N lodges per zone
 const BEAM_WIDTH = 400;            // distinct zone-sequence partial routes kept per step
 const DEFAULT_MAX_ROUTES = 5;
+const DETOUR_SLACK_HOURS = 2.0;    // doubling back must cost MORE than this to be rejected (untuned starting value)
+const GATEWAY_STAY_DAYS = 1;       // a Nairobi first stop is a one-night gateway stay
 
 /**
  * Hard ceiling on any single road leg, in planning hours. Founder intent: a safety ceiling that
@@ -139,6 +143,10 @@ export interface SequenceOptions {
   maxRoutes?: number;
   /** Override TRAVEL_WEIGHT (score points lost per road hour). For tuning scripts only; leave unset in the app. */
   travelWeight?: number;
+  /** Override NEIGHBOR_ACT_PENALTY (lodge's native act one step from the slot). Tuning scripts only. */
+  neighborActPenalty?: number;
+  /** Override EXTRA_ACT_STEP_PENALTY (each further step). Tuning scripts only. */
+  extraActStepPenalty?: number;
 }
 
 export interface RouteLeg {
@@ -170,6 +178,8 @@ export interface RankedRoute {
   totalRoadHours: number;
   /** Road hours between stops plus the arrival leg. */
   totalRoadHoursWithArrival: number;
+  /** True when the first stop is a Nairobi lodge, kept to a one-night gateway stay. */
+  gatewayNight: boolean;
   /** Set when stops exceed the recommended count for this trip length and pace. */
   fatigueNote: string | null;
   usesProvisionalLegs: boolean;
@@ -177,6 +187,12 @@ export interface RankedRoute {
   longLegCapRelaxed: boolean;
   /** True when "each zone at most once" had to be eased: a zone repeats, but only in consecutive stops. */
   zoneRuleRelaxed: boolean;
+  /** True when the no-doubling-back rule had to be lifted to find any route (last resort). */
+  backtrackRuleRelaxed: boolean;
+  /** True when the per-region cap / no-revisit-region rule had to be lifted to find any route. */
+  regionRuleRelaxed: boolean;
+  /** True when the budget rule had to be lifted: some lodge sits more than 1 tier above the stated budget. */
+  budgetRuleRelaxed: boolean;
   /** Internal ranking value; never expose to the traveler. */
   objective: number;
 }
@@ -192,20 +208,42 @@ interface Partial {
   tieKey: string;   // lodge ids, for deterministic tie-breaks
 }
 
-function actPenalty(native: JourneyAct, slot: JourneyAct): number {
+interface ActPenalties { neighbor: number; extra: number }
+
+function actPenalty(native: JourneyAct, slot: JourneyAct, pen: ActPenalties): number {
   const d = Math.abs(ACT_ORDER.indexOf(native) - ACT_ORDER.indexOf(slot));
   if (d === 0) return 0;
-  return NEIGHBOR_ACT_PENALTY + EXTRA_ACT_STEP_PENALTY * (d - 1);
+  return pen.neighbor + pen.extra * (d - 1);
+}
+
+/**
+ * Doubling back: going A -> B -> C where C is NEARER to A than B is (you went past C and came
+ * back), and routing via B costs more than DETOUR_SLACK_HOURS over going A -> C directly.
+ * Hours are planning hours. A one-way circuit (Nairobi > Amboseli > Tsavo West) is NOT doubling
+ * back, because there C is not nearer to A than B is, however long the triangle's detour.
+ */
+function doublesBack(hoursAB: number, hoursBC: number, hoursAC: number): boolean {
+  return hoursAC < hoursAB && hoursAB + hoursBC - hoursAC > DETOUR_SLACK_HOURS;
+}
+
+const warnedTiers = new Set<string>();
+function warnUnknownTier(what: string, tier: string): void {
+  const key = `${what}:${tier}`;
+  if (warnedTiers.has(key)) return;
+  warnedTiers.add(key);
+  console.error(`[JSE] ${what} has budgetTier "${tier}", outside the budget scale. Run scripts/sme-vocabulary-audit.ts and fix the data.`);
 }
 
 function candidatesForAct(
-  act: JourneyAct, eligible: CompatibilityScore[], lodgeMap: Map<string, Lodge>
+  act: JourneyAct, eligible: CompatibilityScore[], lodgeMap: Map<string, Lodge>, allowGateway: boolean,
+  pen: ActPenalties
 ): Candidate[] {
   const byZone = new Map<ZoneId, Candidate[]>();
   for (const s of eligible) {
     const zone = zoneOf(s.lodgeId)!;
+    if (zone === ARRIVAL_ZONE && !allowGateway) continue; // Nairobi lodges: first stop only
     const native = ROLE_TO_ACT[lodgeMap.get(s.lodgeId)!.experienceDNA.journeyRole];
-    const c: Candidate = { lodgeId: s.lodgeId, zone, value: s.score - actPenalty(native, act) };
+    const c: Candidate = { lodgeId: s.lodgeId, zone, value: s.score - actPenalty(native, act, pen) };
     const list = byZone.get(zone) ?? [];
     list.push(c);
     byZone.set(zone, list);
@@ -219,7 +257,8 @@ function candidatesForAct(
 }
 
 function search(
-  slotCandidates: Candidate[][], maxTier3: number, zonesOnce: boolean, travelWeight: number
+  slotCandidates: Candidate[][], maxTier3: number, zonesOnce: boolean, travelWeight: number,
+  noBacktrack: boolean, regionRule: boolean
 ): Partial[] {
   // zonesOnce=true: a zone may appear once. false: a zone may repeat only immediately after itself (never revisited).
   let beam: Partial[] = [{ picks: [], value: 0, tier3: 0, provisional: false, key: "", tieKey: "" }];
@@ -231,6 +270,14 @@ function search(
       for (const c of candidates) {
         if (p.picks.some((x) => x.lodgeId === c.lodgeId)) continue;
         if (p.picks.some((x) => x.zone === c.zone) && (zonesOnce || prev.zone !== c.zone)) continue;
+        if (regionRule) {
+          // At most MAX_LODGES_PER_REGION lodges per destination region, and a region is never
+          // revisited after leaving it (two lodges of one region stay together).
+          const region = regionOfZone(c.zone);
+          const sameRegion = p.picks.filter((x) => regionOfZone(x.zone) === region);
+          if (sameRegion.length >= MAX_LODGES_PER_REGION) continue;
+          if (sameRegion.length > 0 && regionOfZone(prev.zone) !== region) continue;
+        }
         let value = p.value + c.value;
         let tier3 = p.tier3;
         let provisional = p.provisional;
@@ -238,6 +285,20 @@ function search(
           const leg = legHours(prev.lodgeId, c.lodgeId);
           if (!leg) continue; // unplaced lodge: never routable
           if (leg.hours > MAX_LEG_HOURS) continue; // hard ceiling, never lifted
+          if (noBacktrack) {
+            // The previous two stops (or Nairobi arrival and the first stop) against this one.
+            let hoursAB: number;
+            let hoursAC: number;
+            if (p.picks.length >= 2) {
+              const a = p.picks[p.picks.length - 2];
+              hoursAB = legHours(a.lodgeId, prev.lodgeId)!.hours;
+              hoursAC = legHours(a.lodgeId, c.lodgeId)!.hours;
+            } else {
+              hoursAB = arrivalLegHours(prev.lodgeId)!.hours;
+              hoursAC = arrivalLegHours(c.lodgeId)!.hours;
+            }
+            if (doublesBack(hoursAB, leg.hours, hoursAC)) continue;
+          }
           if (leg.tier === 3) tier3 += 1;
           if (tier3 > maxTier3) continue;
           value -= travelWeight * leg.hours;
@@ -269,16 +330,29 @@ function search(
 }
 
 // ------------------------------------------------------------------ days
-/** Every stop gets the minimum stay (or less only if the trip cannot afford it); extra days go to the climax first. */
-function allocateDays(acts: JourneyAct[], totalDays: number, minStay: number): number[] {
+/**
+ * Every stop gets the minimum stay (or less only if the trip cannot afford it); extra days go to the
+ * climax first. A Nairobi gateway first stop is fixed at GATEWAY_STAY_DAYS and takes no extra days.
+ */
+function allocateDays(acts: JourneyAct[], totalDays: number, minStay: number, gatewayFirst: boolean): number[] {
   const n = acts.length;
-  const base = Math.min(minStay, Math.floor(totalDays / n));
-  const lens = new Array<number>(n).fill(base);
-  let left = totalDays - base * n;
-  const order = acts.map((_, i) => i).sort(
-    (i, j) => ACT_PRIORITY_FOR_EXTRA_DAYS.indexOf(acts[i]) - ACT_PRIORITY_FOR_EXTRA_DAYS.indexOf(acts[j])
-  );
-  for (let k = 0; left > 0; k++, left--) lens[order[k % n]] += 1;
+  const lens = new Array<number>(n).fill(0);
+  let days = totalDays;
+  let start = 0;
+  if (gatewayFirst && n > 1) {
+    lens[0] = GATEWAY_STAY_DAYS;
+    days -= GATEWAY_STAY_DAYS;
+    start = 1;
+  }
+  const m = n - start;
+  const base = Math.min(minStay, Math.floor(days / m));
+  for (let i = start; i < n; i++) lens[i] = base;
+  let left = days - base * m;
+  const order = acts
+    .map((_, i) => i)
+    .filter((i) => i >= start)
+    .sort((i, j) => ACT_PRIORITY_FOR_EXTRA_DAYS.indexOf(acts[i]) - ACT_PRIORITY_FOR_EXTRA_DAYS.indexOf(acts[j]));
+  for (let k = 0; left > 0; k++, left--) lens[order[k % order.length]] += 1;
   return lens;
 }
 
@@ -295,15 +369,31 @@ export function rankJourneyRoutes(
     .sort((a, b) => b.score - a.score || a.lodgeId.localeCompare(b.lodgeId));
   if (eligible.length === 0) return [];
 
+  // Budget pool: drop lodges more than MAX_TIERS_ABOVE_BUDGET tiers above the traveler's budget.
+  const budgetIdx = budgetTierIndex(String(profile.budgetTier));
+  if (budgetIdx < 0) warnUnknownTier("traveler profile", String(profile.budgetTier));
+  const budgetPool = budgetIdx < 0
+    ? eligible
+    : eligible.filter((s) => {
+        const tier = String(lodgeMap.get(s.lodgeId)!.budgetTier);
+        const idx = budgetTierIndex(tier);
+        if (idx < 0) { warnUnknownTier(`lodge ${s.lodgeId}`, tier); return false; }
+        return idx - budgetIdx <= MAX_TIERS_ABOVE_BUDGET;
+      });
+
   const range = getStopRange(profile);
   const stops = Math.min(range.max, Math.max(range.min, Math.round(options.stops ?? range.recommended)));
   const acts = actsForStops(stops, profile);
-  const slotCandidates = acts.map((a) => candidatesForAct(a, eligible, lodgeMap));
-  if (slotCandidates.some((c) => c.length === 0)) return [];
+  const pen: ActPenalties = {
+    neighbor: options.neighborActPenalty ?? NEIGHBOR_ACT_PENALTY,
+    extra: options.extraActStepPenalty ?? EXTRA_ACT_STEP_PENALTY,
+  };
 
-  // Strictest first. The long-leg cap is lifted before the zone rule. Never lifted: MAX_LEG_HOURS and
-  // "no revisiting a zone after leaving it". Any lodge set that works scattered also works grouped
-  // by zone, so grouped repeats are always reachable and no scattered fallback is needed.
+  // Strictest first. Order of lifting when no route exists: long-leg cap, zone rule, region rule,
+  // no-doubling-back, and the budget rule LAST. Never lifted: MAX_LEG_HOURS, "no revisiting a zone
+  // after leaving it", and Nairobi lodges only as the first stop.
+  // Any lodge set that works scattered also works grouped by zone, so grouped repeats are always
+  // reachable and no scattered fallback is needed.
   const travelWeight = options.travelWeight ?? TRAVEL_WEIGHT;
   const cap = range.totalDays >= 10 ? 2 : 1;
   const attempts = [
@@ -315,18 +405,40 @@ export function rankJourneyRoutes(
   let partials: Partial[] = [];
   let capRelaxed = false;
   let zoneRelaxed = false;
-  for (const a of attempts) {
-    partials = search(slotCandidates, a.cap, a.zonesOnce, travelWeight);
-    if (partials.length > 0) { capRelaxed = a.capRelaxed; zoneRelaxed = a.zoneRelaxed; break; }
+  let backtrackRelaxed = false;
+  let regionRelaxed = false;
+  let budgetRelaxed = false;
+  search_attempts:
+  for (const budgetRule of [true, false]) {
+    const pool = budgetRule ? budgetPool : eligible;
+    const slotCandidates = acts.map((a, i) => candidatesForAct(a, pool, lodgeMap, i === 0, pen));
+    if (slotCandidates.some((c) => c.length === 0)) continue;
+    for (const noBacktrack of [true, false]) {
+      for (const regionRule of [true, false]) {
+        for (const a of attempts) {
+          partials = search(slotCandidates, a.cap, a.zonesOnce, travelWeight, noBacktrack, regionRule);
+          if (partials.length > 0) {
+            capRelaxed = a.capRelaxed;
+            zoneRelaxed = a.zoneRelaxed;
+            regionRelaxed = !regionRule;
+            backtrackRelaxed = !noBacktrack;
+            budgetRelaxed = !budgetRule;
+            break search_attempts;
+          }
+        }
+      }
+    }
   }
 
   const excluded = new Set(options.excludeSignatures ?? []);
-  const lens = allocateDays(acts, range.totalDays, range.minStayDays);
   const maxRoutes = options.maxRoutes ?? DEFAULT_MAX_ROUTES;
 
   const routes: RankedRoute[] = [];
   for (const p of partials) {
     if (excluded.has(p.key)) continue;
+
+    const gatewayFirst = p.picks[0].zone === ARRIVAL_ZONE;
+    const lens = allocateDays(acts, range.totalDays, range.minStayDays, gatewayFirst);
 
     let cursor = 1;
     const entries: JourneySequenceEntry[] = p.picks.map((c, idx) => {
@@ -374,10 +486,14 @@ export function rankJourneyRoutes(
       arrivalLeg,
       totalRoadHours: Math.round(interStopHours * 100) / 100,
       totalRoadHoursWithArrival: Math.round((interStopHours + arrival.hours) * 100) / 100,
+      gatewayNight: gatewayFirst,
       fatigueNote,
       usesProvisionalLegs: p.provisional,
       longLegCapRelaxed: capRelaxed,
       zoneRuleRelaxed: zoneRelaxed,
+      backtrackRuleRelaxed: backtrackRelaxed,
+      regionRuleRelaxed: regionRelaxed,
+      budgetRuleRelaxed: budgetRelaxed,
       objective: p.value,
     });
     if (routes.length >= maxRoutes) break;

@@ -339,6 +339,28 @@ export function legHours(fromId: string, toId: string): LodgeLeg | null {
   return { hours, tier: tierOf(hours), provisional: leg.provisional };
 }
 
+// ---------------------------------------------------------------- regions
+/**
+ * Destination regions: zones that a traveler experiences as one place (Mara East, Central and North
+ * are all "the Mara"). The JSE caps lodges per region and never revisits a region after leaving it.
+ * Typed as Record<ZoneId, ...> so adding a zone without a region is a compile error.
+ */
+export type RegionId =
+  | "Nairobi" | "Naivasha" | "Nakuru" | "Aberdare" | "Laikipia"
+  | "Samburu" | "Mara" | "Amboseli" | "Tsavo" | "Coast";
+
+const REGION_OF_ZONE: Record<ZoneId, RegionId> = {
+  1: "Nairobi", 2: "Naivasha", 3: "Nakuru", 4: "Aberdare",
+  5: "Laikipia", 6: "Laikipia", 7: "Samburu",
+  8: "Mara", 9: "Mara", 15: "Mara",
+  10: "Amboseli", 11: "Tsavo", 12: "Tsavo",
+  13: "Coast", 14: "Coast",
+};
+
+export function regionOfZone(zone: ZoneId): RegionId {
+  return REGION_OF_ZONE[zone];
+}
+
 // ---------------------------------------------------------------- arrival leg
 /** The traveler is assumed to land in Nairobi (JKIA); the arrival leg runs from this zone. */
 export const ARRIVAL_ZONE: ZoneId = 1;

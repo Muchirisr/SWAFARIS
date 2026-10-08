@@ -6,7 +6,9 @@
 // Read-only: nothing is written to the DB.
 //
 // Road hours, long legs and longest leg INCLUDE the Nairobi arrival leg for BOTH engines, so the
-// old and new numbers are comparable. Personas live in scripts/jse-personas.ts.
+// old and new numbers are comparable. The arrival leg comes from lib/jse/regionTravel (do NOT
+// define a local copy here: a local copy once made this script disagree with the engine).
+// Personas live in scripts/jse-personas.ts.
 
 import { onboardingAnswersSchema } from "@/lib/validation/onboardingAnswers";
 import { scoreProfile } from "@/lib/stm/scoreProfile";
@@ -15,18 +17,14 @@ import { scoreLodges } from "@/lib/sme/scoreLodges";
 import { prisma } from "@/lib/db/client";
 import { rankJourneyRoutes, getStopRange, type RankedRoute } from "@/lib/jse/sequenceJourney";
 import { sequenceJourneyLegacy } from "./legacy/sequenceJourneyLegacy";
-import { zoneOf, legHours, ZONES, LODGE_PLACEMENT } from "@/lib/jse/regionTravel";
+import { zoneOf, legHours, arrivalLegHours, ZONES, LODGE_PLACEMENT } from "@/lib/jse/regionTravel";
 import { PERSONAS, assertScoredValues } from "./jse-personas";
-
-const arrivalLegHours = (lodgeId: string) => {
-  const leg = legHours("Nairobi", lodgeId);
-  return leg ?? null;
-};
 
 const stopsArg = process.argv.find((arg) => arg.startsWith("--stops="));
 const forcedStops = stopsArg ? Number(stopsArg.split("=")[1]) : undefined;
 
-const zlabel = (id: string) => { const z = zoneOf(id); return z === null ? "UNPLACED" : `${z} ${ZONES[z].split(" ")[0]}`; };
+const tierById = new Map<string, string>();
+const zlabel = (id: string) => { const z = zoneOf(id); return z === null ? "UNPLACED" : `${z} ${ZONES[z].split(" ")[0]}, ${tierById.get(id) ?? "?"}`; };
 
 // Arrival-inclusive helpers (the first lodge's arrival leg from Nairobi, then the legs between stops).
 const arrivalHoursOf = (ids: string[]) => (ids.length ? arrivalLegHours(ids[0])?.hours ?? 0 : 0);
@@ -42,12 +40,13 @@ const badRanges = (ranges: string[]) => ranges.filter((r) => { const m = r.match
 async function main() {
   const lodges = await getAllLodges();
   const nameOf = new Map(lodges.map((l) => [l.id, l.name]));
+  lodges.forEach((l) => tierById.set(l.id, String(l.budgetTier)));
   const unmapped = lodges.filter((l) => !(l.id in LODGE_PLACEMENT)).map((l) => l.id);
   if (unmapped.length) console.log(`WARNING: ${unmapped.length} DB lodge(s) have no zone mapping and can never be routed:`, unmapped, "\n");
 
   interface Row {
     name: string; oldH: number; newH: number; oldT3: number; newT3: number; oldBad: number;
-    prov: boolean; capRelaxed: boolean; zoneRelaxed: boolean; newMax: number;
+    prov: boolean; capRelaxed: boolean; zoneRelaxed: boolean; btRelaxed: boolean; rgRelaxed: boolean; bdRelaxed: boolean; gateway: boolean; newMax: number;
     // matched stop count (new engine forced to the old engine's number of stops) so fit is comparable
     matched: boolean; oldS: number; matchedS: number;
   }
@@ -77,7 +76,7 @@ async function main() {
       : undefined;
     const matchedRoute = rankJourneyRoutes(profile, scores, lodges, { stops: oldIds.length, maxRoutes: 1 })[0];
 
-    console.log(`\n=== ${name}  [resolved: ${profile.archetypes.primary} / ${profile.subArchetype} / ${profile.tripDuration}]`);
+    console.log(`\n=== ${name}  [resolved: ${profile.archetypes.primary} / ${profile.subArchetype} / ${profile.tripDuration}; budget: ${profile.budgetTier}]`);
     console.log(`    JSE inputs: journeyPace ${profile.dimensions.journeyPace}, recoveryNeed ${profile.dimensions.recoveryNeed}, travelIntention ${profile.dimensions.travelIntention}; stops ${range.min}-${range.max}, recommended ${range.recommended}, min stay ${range.minStayDays}d`);
     console.log(`  OLD  ${oldSeq.entries.map((e) => `${e.dayRange} ${nameOf.get(e.lodgeId)} (${zlabel(e.lodgeId)})`).join("  ->  ")}`);
     console.log(`       ${oldIds.length} stops, road ${hoursOf(oldIds).toFixed(1)}h (arrival ${arrivalHoursOf(oldIds).toFixed(1)}h), long legs ${tier3Of(oldIds)}, mean fit ${mean(oldIds).toFixed(1)}`);
@@ -86,8 +85,10 @@ async function main() {
       const ids = r.sequence.entries.map((e) => e.lodgeId);
       console.log(`  ${tag} ${r.sequence.entries.map((e) => `${e.dayRange} ${nameOf.get(e.lodgeId)} (${zlabel(e.lodgeId)})`).join("  ->  ")}`);
       console.log(`       ${r.stops} stops, road ${r.totalRoadHoursWithArrival}h (arrival ${r.arrivalLeg.hours.toFixed(2)}h), longest leg ${maxLeg(ids).toFixed(1)}h, long legs ${tier3Of(ids)}, mean fit ${mean(ids).toFixed(1)}` +
+        `${r.gatewayNight ? "\n       Nairobi gateway night (1 day)" : ""}` +
         `${r.fatigueNote ? `\n       fatigue: ${r.fatigueNote}` : ""}${r.usesProvisionalLegs ? "\n       uses provisional legs" : ""}` +
-        `${r.longLegCapRelaxed ? "\n       long-leg cap relaxed" : ""}${r.zoneRuleRelaxed ? "\n       same-zone lodges kept adjacent (zone-once rule eased)" : ""}`);
+        `${r.longLegCapRelaxed ? "\n       long-leg cap relaxed" : ""}${r.zoneRuleRelaxed ? "\n       same-zone lodges kept adjacent (zone-once rule eased)" : ""}` +
+        `${r.budgetRuleRelaxed ? "\n       BUDGET RULE EASED: a lodge sits more than 1 tier above the stated budget" : ""}${r.regionRuleRelaxed ? "\n       per-region lodge cap eased" : ""}${r.backtrackRuleRelaxed ? "\n       no-doubling-back rule eased" : ""}`);
     };
     show("NEW ", best);
     if (redo) show("REDO", redo); else console.log("  REDO none available");
@@ -97,7 +98,8 @@ async function main() {
     rows.push({
       name, oldH: hoursOf(oldIds), newH: best.totalRoadHoursWithArrival, oldT3: tier3Of(oldIds), newT3: tier3Of(newIds),
       oldBad: badRanges(oldSeq.entries.map((e) => e.dayRange)), prov: best.usesProvisionalLegs,
-      capRelaxed: best.longLegCapRelaxed, zoneRelaxed: best.zoneRuleRelaxed, newMax: maxLeg(newIds),
+      capRelaxed: best.longLegCapRelaxed, zoneRelaxed: best.zoneRuleRelaxed, btRelaxed: best.backtrackRuleRelaxed, rgRelaxed: best.regionRuleRelaxed, bdRelaxed: best.budgetRuleRelaxed,
+      gateway: best.gatewayNight, newMax: maxLeg(newIds),
       matched, oldS: mean(oldIds), matchedS: matched ? mean(matchedRoute.sequence.entries.map((e) => e.lodgeId)) : 0,
     });
   }
@@ -113,6 +115,7 @@ async function main() {
     if (m.length) console.log(`                    old ${avg(m, (r) => r.oldS).toFixed(1)}  ->  new ${avg(m, (r) => r.matchedS).toFixed(1)}   (the cost of geography)`);
     console.log(`  old routes with a broken day range: ${rows.filter((r) => r.oldBad > 0).length}/${rows.length}`);
     console.log(`  new routes using provisional legs: ${rows.filter((r) => r.prov).length}/${rows.length}; long-leg cap relaxed: ${rows.filter((r) => r.capRelaxed).length}/${rows.length}; same-zone repeats (adjacent only): ${rows.filter((r) => r.zoneRelaxed).length}/${rows.length}`);
+    console.log(`  new routes starting with a Nairobi gateway night: ${rows.filter((r) => r.gateway).length}/${rows.length}; budget rule eased: ${rows.filter((r) => r.bdRelaxed).length}/${rows.length}; per-region cap eased: ${rows.filter((r) => r.rgRelaxed).length}/${rows.length}; no-doubling-back rule eased: ${rows.filter((r) => r.btRelaxed).length}/${rows.length}`);
   }
 }
 
