@@ -11,10 +11,12 @@
 //   3. at most MAX_LODGES_PER_REGION (2) lodges per destination region (the Mara is one region across
 //      zones 8, 9 and 15), and a region is never revisited after leaving it.
 //   4. no doubling back: see doublesBack(). Never Naivasha > Nairobi > Nakuru.
-//   5. budget: no lodge more than MAX_TIERS_ABOVE_BUDGET (1) tier above the traveler's stated budget
-//      (Value sees Value + Mid-range, ... Luxury and Ultra Luxury see everything). Lodges UNDER budget stay
-//      allowed (the SME already scores comfort fit). A lodge with an unknown tier is excluded and logged.
-//      Lifted LAST of all, and the route is flagged so the interface can warn the traveler.
+//   5. budget band: no lodge more than MAX_TIERS_ABOVE_BUDGET (1) tier above, or more than
+//      MAX_TIERS_BELOW_BUDGET (2) tiers below, the traveler's stated budget. Value sees Value + Mid-range;
+//      Mid-range sees Value..Premium; Premium sees all; Luxury sees Mid-range..Ultra Luxury; Ultra Luxury
+//      sees Premium..Ultra Luxury. (Founder rule: over-budget protects the traveler's wallet, under-budget
+//      keeps the promise of the tier they pay for, in the under-promise, over-deliver spirit.) A lodge with
+//      an unknown tier is excluded and logged. Lifted LAST of all, and the route is flagged.
 // Never lifted: no single leg longer than MAX_LEG_HOURS, a zone is never revisited after leaving it,
 // and Nairobi (the gateway zone) lodges may only be the FIRST stop.
 //
@@ -68,14 +70,15 @@ const ARC_WORD: Record<JourneyAct, string> = {
 const NEIGHBOR_ACT_PENALTY = 8;    // lodge's native act is one step from the slot's act
 const EXTRA_ACT_STEP_PENALTY = 20; // each further step (keeps routes always buildable)
 const TRAVEL_WEIGHT = 3;           // points lost per planning hour on the road (4 -> 3 on 2026-10-06: sweep on the corrected lodge pool)
-const MAX_TIERS_ABOVE_BUDGET = 1;  // founder rule (2026-10-07): a lodge may sit at most 1 tier above the stated budget
-const MAX_LODGES_PER_REGION = 2;   // founder rule: no more than 2 lodges in one destination region per route
+export const MAX_TIERS_ABOVE_BUDGET = 1;  // founder rule (2026-10-07): a lodge may sit at most 1 tier above the stated budget
+export const MAX_TIERS_BELOW_BUDGET = 2;  // founder rule (2026-10-08): and at most 2 tiers below it
+export const MAX_LODGES_PER_REGION = 2;   // founder rule: no more than 2 lodges in one destination region per route
 const SAME_ZONE_PENALTY = 10;      // only applies when consecutive same-zone stops are allowed
 const CANDIDATES_PER_ZONE = 3;     // per act slot, keep the best N lodges per zone
 const BEAM_WIDTH = 400;            // distinct zone-sequence partial routes kept per step
 const DEFAULT_MAX_ROUTES = 5;
-const DETOUR_SLACK_HOURS = 2.0;    // doubling back must cost MORE than this to be rejected (untuned starting value)
-const GATEWAY_STAY_DAYS = 1;       // a Nairobi first stop is a one-night gateway stay
+export const DETOUR_SLACK_HOURS = 2.0;    // doubling back must cost MORE than this to be rejected (untuned starting value)
+export const GATEWAY_STAY_DAYS = 1;       // a Nairobi first stop is a one-night gateway stay
 
 /**
  * Hard ceiling on any single road leg, in planning hours. Founder intent: a safety ceiling that
@@ -191,7 +194,7 @@ export interface RankedRoute {
   backtrackRuleRelaxed: boolean;
   /** True when the per-region cap / no-revisit-region rule had to be lifted to find any route. */
   regionRuleRelaxed: boolean;
-  /** True when the budget rule had to be lifted: some lodge sits more than 1 tier above the stated budget. */
+  /** True when the budget band had to be lifted: some lodge sits outside 1 tier above to 2 tiers below the stated budget. */
   budgetRuleRelaxed: boolean;
   /** Internal ranking value; never expose to the traveler. */
   objective: number;
@@ -222,7 +225,7 @@ function actPenalty(native: JourneyAct, slot: JourneyAct, pen: ActPenalties): nu
  * Hours are planning hours. A one-way circuit (Nairobi > Amboseli > Tsavo West) is NOT doubling
  * back, because there C is not nearer to A than B is, however long the triangle's detour.
  */
-function doublesBack(hoursAB: number, hoursBC: number, hoursAC: number): boolean {
+export function doublesBack(hoursAB: number, hoursBC: number, hoursAC: number): boolean {
   return hoursAC < hoursAB && hoursAB + hoursBC - hoursAC > DETOUR_SLACK_HOURS;
 }
 
@@ -369,7 +372,7 @@ export function rankJourneyRoutes(
     .sort((a, b) => b.score - a.score || a.lodgeId.localeCompare(b.lodgeId));
   if (eligible.length === 0) return [];
 
-  // Budget pool: drop lodges more than MAX_TIERS_ABOVE_BUDGET tiers above the traveler's budget.
+  // Budget pool: keep lodges within the traveler's budget band (1 tier above to 2 tiers below).
   const budgetIdx = budgetTierIndex(String(profile.budgetTier));
   if (budgetIdx < 0) warnUnknownTier("traveler profile", String(profile.budgetTier));
   const budgetPool = budgetIdx < 0
@@ -378,7 +381,7 @@ export function rankJourneyRoutes(
         const tier = String(lodgeMap.get(s.lodgeId)!.budgetTier);
         const idx = budgetTierIndex(tier);
         if (idx < 0) { warnUnknownTier(`lodge ${s.lodgeId}`, tier); return false; }
-        return idx - budgetIdx <= MAX_TIERS_ABOVE_BUDGET;
+        return idx - budgetIdx <= MAX_TIERS_ABOVE_BUDGET && budgetIdx - idx <= MAX_TIERS_BELOW_BUDGET;
       });
 
   const range = getStopRange(profile);

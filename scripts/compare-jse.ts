@@ -88,7 +88,7 @@ async function main() {
         `${r.gatewayNight ? "\n       Nairobi gateway night (1 day)" : ""}` +
         `${r.fatigueNote ? `\n       fatigue: ${r.fatigueNote}` : ""}${r.usesProvisionalLegs ? "\n       uses provisional legs" : ""}` +
         `${r.longLegCapRelaxed ? "\n       long-leg cap relaxed" : ""}${r.zoneRuleRelaxed ? "\n       same-zone lodges kept adjacent (zone-once rule eased)" : ""}` +
-        `${r.budgetRuleRelaxed ? "\n       BUDGET RULE EASED: a lodge sits more than 1 tier above the stated budget" : ""}${r.regionRuleRelaxed ? "\n       per-region lodge cap eased" : ""}${r.backtrackRuleRelaxed ? "\n       no-doubling-back rule eased" : ""}`);
+        `${r.budgetRuleRelaxed ? "\n       BUDGET BAND EASED: a lodge sits outside the traveler's band (1 tier above to 2 below)" : ""}${r.regionRuleRelaxed ? "\n       per-region lodge cap eased" : ""}${r.backtrackRuleRelaxed ? "\n       no-doubling-back rule eased" : ""}`);
     };
     show("NEW ", best);
     if (redo) show("REDO", redo); else console.log("  REDO none available");
@@ -115,7 +115,7 @@ async function main() {
     if (m.length) console.log(`                    old ${avg(m, (r) => r.oldS).toFixed(1)}  ->  new ${avg(m, (r) => r.matchedS).toFixed(1)}   (the cost of geography)`);
     console.log(`  old routes with a broken day range: ${rows.filter((r) => r.oldBad > 0).length}/${rows.length}`);
     console.log(`  new routes using provisional legs: ${rows.filter((r) => r.prov).length}/${rows.length}; long-leg cap relaxed: ${rows.filter((r) => r.capRelaxed).length}/${rows.length}; same-zone repeats (adjacent only): ${rows.filter((r) => r.zoneRelaxed).length}/${rows.length}`);
-    console.log(`  new routes starting with a Nairobi gateway night: ${rows.filter((r) => r.gateway).length}/${rows.length}; budget rule eased: ${rows.filter((r) => r.bdRelaxed).length}/${rows.length}; per-region cap eased: ${rows.filter((r) => r.rgRelaxed).length}/${rows.length}; no-doubling-back rule eased: ${rows.filter((r) => r.btRelaxed).length}/${rows.length}`);
+    console.log(`  new routes starting with a Nairobi gateway night: ${rows.filter((r) => r.gateway).length}/${rows.length}; budget band eased: ${rows.filter((r) => r.bdRelaxed).length}/${rows.length}; per-region cap eased: ${rows.filter((r) => r.rgRelaxed).length}/${rows.length}; no-doubling-back rule eased: ${rows.filter((r) => r.btRelaxed).length}/${rows.length}`);
   }
 }
 
