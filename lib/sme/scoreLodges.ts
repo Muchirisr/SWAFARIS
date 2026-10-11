@@ -39,9 +39,13 @@ export function scoreLodges(profile: TravelerProfile, lodges: Lodge[]): Compatib
     const transformationMatch =
       closeness(d.transformationGoal, (dna.relaxationScore + dna.authenticityScore) * 5) * 10;
     const energyMatch = closeness(d.energyLevel, dna.intensityScore * 10) * 5;
-    const paceScale: Record<string, number> = { Slow: 15, Balanced: 50, Fast: 90 };
+    // "Moderate" is the lodge data's word for the middle pace (same meaning as "Balanced").
+    // Added 2026-10-06: lodges carrying it scored NaN and were silently "excluded".
+    const paceScale: Record<string, number> = { Slow: 15, Balanced: 50, Moderate: 50, Fast: 90 };
     const paceMatch = closeness(d.journeyPace, paceScale[dna.experiencePace]) * 5;
-    const socialScale: Record<string, number> = { Private: 10, Balanced: 50, Social: 90, "Community-Based": 80 };
+    // "Isolated" is the lodge data's word for the most private setting (same meaning as "Private").
+    // Added 2026-10-06 for the same reason.
+    const socialScale: Record<string, number> = { Private: 10, Isolated: 10, Balanced: 50, Social: 90, "Community-Based": 80 };
     const socialMatch = closeness(d.socialPreference, socialScale[dna.socialDynamic]) * 5;
     const recoveryMatch = closeness(d.recoveryNeed, dna.relaxationScore * 10) * 5;
 
