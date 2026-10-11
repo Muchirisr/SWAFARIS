@@ -13,7 +13,7 @@
 //   4. no doubling back: see doublesBack(). Never Naivasha > Nairobi > Nakuru.
 //   5. budget band: no lodge more than MAX_TIERS_ABOVE_BUDGET (1) tier above, or more than
 //      MAX_TIERS_BELOW_BUDGET (2) tiers below, the traveler's stated budget. Value sees Value + Mid-range;
-//      Mid-range sees Value..Premium; Premium sees all; Luxury sees Mid-range..Ultra Luxury; Ultra Luxury
+//      Mid-range sees Value..Premium; Premium sees Value..Luxury; Luxury sees Mid-range..Ultra Luxury; Ultra Luxury
 //      sees Premium..Ultra Luxury. (Founder rule: over-budget protects the traveler's wallet, under-budget
 //      keeps the promise of the tier they pay for, in the under-promise, over-deliver spirit.) A lodge with
 //      an unknown tier is excluded and logged. Lifted LAST of all, and the route is flagged.
