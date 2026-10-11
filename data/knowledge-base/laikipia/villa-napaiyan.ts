@@ -16,7 +16,7 @@ export const villaNapaiyan = {
   priceRangeMaxUsd: 450,
   rawMarketTier: "Ultra-Luxury", // as stated in source doc; superseded by price-midpoint governance rule
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // CORRECTED: price midpoint ($350) falls in the Mid-Range band ($300–499), overriding self-reported Ultra-Luxury — largest tier correction in the project to date
+  budgetTier: "Mid-range", // CORRECTED: price midpoint ($350) falls in the Mid-Range band ($300–499), overriding self-reported Ultra-Luxury — largest tier correction in the project to date
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Ol Pejeta Conservancy tented camp",

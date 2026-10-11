@@ -16,7 +16,7 @@ export const treetopsLodge = {
   priceRangeMaxUsd: 450,
   rawMarketTier: "Mid", // as stated in source doc ("Luxury Tier: Mid")
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // price midpoint ($350) falls in the Mid-Range band ($300–499) — consistent with self-reported tier, no correction needed
+  budgetTier: "Mid-range", // price midpoint ($350) falls in the Mid-Range band ($300–499) — consistent with self-reported tier, no correction needed
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Solio Conservancy (rhino sanctuary)",

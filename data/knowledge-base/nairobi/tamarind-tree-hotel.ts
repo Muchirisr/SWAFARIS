@@ -18,7 +18,7 @@ export const tamarindTreeHotel = {
   // midpoint $450, matching self-stated "Mid" cleanly (Mid-Range: $300-499). No override needed.
   rawMarketTier: "Mid",
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range",
+  budgetTier: "Mid-range",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Angama Mara", "Sasaab", "Segera House"],

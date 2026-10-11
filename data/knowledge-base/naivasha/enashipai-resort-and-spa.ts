@@ -16,7 +16,7 @@ export const enashipaiResortAndSpa = {
   priceRangeMaxUsd: 550,
   rawMarketTier: "Premium", // as stated in source doc; superseded by price-guide midpoint override
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // corrected from source doc's "Premium" — $400 midpoint falls in $300–499 Mid-Range band, not the $500–799 Premium band
+  budgetTier: "Mid-range", // corrected from source doc's "Premium" — $400 midpoint falls in $300–499 Mid-Range band, not the $500–799 Premium band
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Ishara or Sala's Camp, Maasai Mara (ecosystem contrast pairing)",
