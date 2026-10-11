@@ -32,7 +32,7 @@ function bucket(value: number, [low, mid, high]: [string, string, string]): stri
   return high;
 }
 
-function buildCompass(profile: TravelerProfile): JourneyCompass {
+export function buildCompass(profile: TravelerProfile): JourneyCompass {
   const d = profile.dimensions;
   const adventureRaw = (d.travelIntention + d.energyLevel + d.natureConnection) / 3;
   return {
@@ -44,11 +44,11 @@ function buildCompass(profile: TravelerProfile): JourneyCompass {
   };
 }
 
-function buildPhilosophy(identityTitle: string, compass: JourneyCompass): string {
+export function buildPhilosophy(identityTitle: string, compass: JourneyCompass): string {
   return `Your journey begins with ${compass.journeyPace.toLowerCase()}, allowing space to arrive fully before the experience deepens. As ${identityTitle}, you're drawn toward ${compass.adventure.toLowerCase()}, guided by a ${compass.comfortPhilosophy.toLowerCase()} sensibility. The days ahead are shaped around ${compass.restoration.toLowerCase()}, so the journey gives back as much as it asks of you.`;
 }
 
-function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): string {
+export function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): string {
   return `Your responses suggest you are seeking more than a holiday. As ${identityTitle}, you value ${compass.socialEnergy.toLowerCase()} and a rhythm defined by ${compass.journeyPace.toLowerCase()}. Rather than moving quickly between destinations, this journey builds intentionally toward its peak before allowing time for ${compass.restoration.toLowerCase()}.`;
 }
 
