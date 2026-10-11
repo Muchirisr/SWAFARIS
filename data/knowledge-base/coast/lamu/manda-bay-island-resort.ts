@@ -22,7 +22,7 @@ export const mandaBayIslandResort = {
   // (i.e. Luxury, Ultra-Luxury), rather than extending the Tier 1/2/3 scale upward — new precedent.
   rawMarketTier: "Mid",
   swafarisExperienceTier: "Tier 3",
-  budgetTier: "Ultra-Luxury",
+  budgetTier: "Ultra Luxury",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Lewa Wilderness", "Ol Jogi", "Segera House", "Mara Toto", "Sala's Camp", "Mara Expedition Camp"],

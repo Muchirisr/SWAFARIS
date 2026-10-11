@@ -16,7 +16,7 @@ export const loisabaTentedCamp = {
   priceRangeMaxUsd: 2400,
   rawMarketTier: "Ultra-Luxury", // as stated in source doc
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CONFIRMED: price midpoint ($1,900) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed
+  budgetTier: "Ultra Luxury", // CONFIRMED: price midpoint ($1,900) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Elsa's Kopje (Meru)",

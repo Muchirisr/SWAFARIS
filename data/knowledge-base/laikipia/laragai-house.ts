@@ -16,7 +16,7 @@ export const laragaiHouse = {
   priceRangeMaxUsd: 1333,
   rawMarketTier: "Ultra Luxury", // as stated in source doc's Luxury Tier field
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CONFIRMED (Option A methodology): flat $6,900–$8,000/night buyout ÷ 6-guest minimum-viable-party assumption = $1,150–$1,333/person/night; midpoint ($1,241.50) falls in the Ultra-Luxury band ($1,200+), validating the source's self-stated tier — no downgrade, unlike Sirai House's buyout conversion
+  budgetTier: "Ultra Luxury", // CONFIRMED (Option A methodology): flat $6,900–$8,000/night buyout ÷ 6-guest minimum-viable-party assumption = $1,150–$1,333/person/night; midpoint ($1,241.50) falls in the Ultra-Luxury band ($1,200+), validating the source's self-stated tier — no downgrade, unlike Sirai House's buyout conversion
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Sala's Camp",

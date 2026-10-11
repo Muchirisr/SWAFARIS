@@ -16,7 +16,7 @@ export const siraiHouse = {
   priceRangeMaxUsd: 3000, // FOUNDER-CONFIRMED CONVERSION: derived from $18,000/night exclusive-use buyout ÷ 6 guests minimum party
   rawMarketTier: "Ultra-Luxury", // as stated in source doc's Luxury Tier field
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CONFIRMED: effective per-person range ($2,825–$3,000) falls firmly in Ultra-Luxury regardless of buyout-vs-per-person methodology — no tier ambiguity
+  budgetTier: "Ultra Luxury", // CONFIRMED: effective per-person range ($2,825–$3,000) falls firmly in Ultra-Luxury regardless of buyout-vs-per-person methodology — no tier ambiguity
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Mara Plains",
