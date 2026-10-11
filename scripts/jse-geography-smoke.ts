@@ -2,16 +2,19 @@
 // Offline smoke test for the geography-aware JSE using SYNTHETIC scores/roles
 // (deterministic). It checks mechanics, not recommendation quality; compare-jse.ts
 // does that against the real pipeline.
+// Every synthetic lodge and traveler uses budgetTier "Mid-range" so the budget band keeps all lodges
+// eligible (and the engine's unknown-tier warning stays quiet).
 //   npx tsx scripts/jse-geography-smoke.ts
 import { LODGE_PLACEMENT, legHours, ZONES, zoneLeg, type ZoneId } from "@/lib/jse/regionTravel";
 import { rankJourneyRoutes, getStopRange, sequenceJourney, MAX_LEG_HOURS } from "@/lib/jse/sequenceJourney";
 import { sequenceJourneyLegacy } from "./legacy/sequenceJourneyLegacy";
 
 const ROLES = ["Opening Immersion","Adventure Peak","Safari Climax","Mid-Journey Transition","Reflection","Recovery","Grand Finale"] as const;
+const BUDGET = "Mid-range";
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 const ids = Object.keys(LODGE_PLACEMENT);
-const lodges: any[] = ids.map((id) => ({ id, name: id, region: "x", experienceDNA: { journeyRole: ROLES[hash(id) % 7] } }));
+const lodges: any[] = ids.map((id) => ({ id, name: id, region: "x", budgetTier: BUDGET, experienceDNA: { journeyRole: ROLES[hash(id) % 7] } }));
 const scores: any[] = ids.map((id) => ({ lodgeId: id, score: 40 + (hash(id + "s") % 56), tier: "strong", strengths: [] }));
 
 const durations = ["3-5 Days", "6-8 Days", "9-12 Days", "13+ Days"] as const;
@@ -33,7 +36,7 @@ const roadHours = (entries: { lodgeId: string }[]) =>
   entries.slice(1).reduce((s, e, i) => s + (legHours(entries[i].lodgeId, e.lodgeId)?.hours ?? 0), 0);
 
 for (const d of durations) for (const [paceName, pace] of Object.entries(paces)) {
-  const profile: any = { tripDuration: d, dimensions: { journeyPace: pace, recoveryNeed: 50, travelIntention: 50 } };
+  const profile: any = { tripDuration: d, budgetTier: BUDGET, dimensions: { journeyPace: pace, recoveryNeed: 50, travelIntention: 50 } };
   const r = getStopRange(profile);
   const oldSeq = sequenceJourneyLegacy(profile, scores, lodges);
   console.log(`\n${d} / ${paceName}: stops ${r.min}-${r.max}, recommended ${r.recommended}, minStay ${r.minStayDays}`);
@@ -72,14 +75,14 @@ for (const d of durations) for (const [paceName, pace] of Object.entries(paces))
 
 // Rule-lifting: with only ONE zone's lodges eligible, a multi-stop route can only exist by lifting the zone rule.
 const mara = scores.filter((s) => LODGE_PLACEMENT[s.lodgeId].zone === 8);
-const onlyMara = rankJourneyRoutes({ tripDuration: "6-8 Days", dimensions: { journeyPace: 50, recoveryNeed: 50, travelIntention: 50 } } as any, mara, lodges, { stops: 3 });
+const onlyMara = rankJourneyRoutes({ tripDuration: "6-8 Days", budgetTier: BUDGET, dimensions: { journeyPace: 50, recoveryNeed: 50, travelIntention: 50 } } as any, mara, lodges, { stops: 3 });
 check(onlyMara.length > 0 && onlyMara[0].zoneRuleRelaxed, "zone rule should be lifted (and flagged) when no other route exists");
 
 // Scatter test: only Naivasha (zone 2) and Nakuru (zone 3) lodges eligible, 4-5 stops. The repeat is unavoidable;
 // it must be grouped (never 2>3>2>3).
 const twoZones = scores.filter((s) => [2, 3].includes(LODGE_PLACEMENT[s.lodgeId].zone as number));
 for (const stops of [4, 5]) {
-  const prof: any = { tripDuration: "13+ Days", dimensions: { journeyPace: 50, recoveryNeed: 50, travelIntention: 50 } };
+  const prof: any = { tripDuration: "13+ Days", budgetTier: BUDGET, dimensions: { journeyPace: 50, recoveryNeed: 50, travelIntention: 50 } };
   const rts = rankJourneyRoutes(prof, twoZones, lodges, { stops, maxRoutes: 5 });
   check(rts.length > 0, `two-zone ${stops} stops: no route`);
   for (const rt of rts) { check(isGrouped(rt.signature.split(">")), `scattered: ${rt.signature}`); check(rt.zoneRuleRelaxed, "should be flagged as eased"); }
@@ -91,7 +94,7 @@ for (let seed = 1; seed <= 40; seed++) {
   const zonesPick = new Set(ids.map((i) => LODGE_PLACEMENT[i].zone).filter((z) => z !== "UNPLACED" && hash(String(z) + seed) % 3 === 0));
   const sc = scores.filter((s) => zonesPick.has(LODGE_PLACEMENT[s.lodgeId].zone)).map((s) => ({ ...s, score: 30 + (hash(s.lodgeId + seed) % 66) }));
   for (const stops of [3, 4, 5]) {
-    const prof: any = { tripDuration: "13+ Days", dimensions: { journeyPace: 50, recoveryNeed: seed % 2 ? 80 : 20, travelIntention: 50 } };
+    const prof: any = { tripDuration: "13+ Days", budgetTier: BUDGET, dimensions: { journeyPace: 50, recoveryNeed: seed % 2 ? 80 : 20, travelIntention: 50 } };
     for (const rt of rankJourneyRoutes(prof, sc, lodges, { stops, maxRoutes: 5 })) { routesChecked++; check(isGrouped(rt.signature.split(">")), `property: scattered ${rt.signature} (seed ${seed})`); }
   }
 }
