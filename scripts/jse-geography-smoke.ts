@@ -21,9 +21,10 @@ const check = (ok: boolean, msg: string) => { if (!ok) { failures++; console.log
 
 // Informational: how many zone pairs the leg ceiling blocks (0 = it never limits a journey).
 const zids = Object.keys(ZONES).map(Number) as ZoneId[];
+const totalPairs = (zids.length * (zids.length - 1)) / 2;
 let blocked = 0;
 for (const a of zids) for (const b of zids) if (a < b && zoneLeg(a, b).planning > MAX_LEG_HOURS) blocked++;
-console.log(`MAX_LEG_HOURS = ${MAX_LEG_HOURS}: blocks ${blocked} of 91 zone pairs`);
+console.log(`MAX_LEG_HOURS = ${MAX_LEG_HOURS}: blocks ${blocked} of ${totalPairs} zone pairs`);
 
 /** True when no zone reappears after a different zone (repeats only in consecutive stops). */
 const isGrouped = (zs: string[]) => zs.every((z, i) => i === 0 || z === zs[i - 1] || !zs.slice(0, i).includes(z));
