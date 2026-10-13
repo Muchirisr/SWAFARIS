@@ -17,6 +17,9 @@ export interface ProviderConfig {
   maxTokens: number;
   /** Minimum gap between call starts (calls are also made one at a time). 0 = no throttling. */
   minGapMs: number;
+  /** Receive the reply as a stream (server-sent events) instead of waiting for it whole. Long silent
+   *  requests are often cut by networks; a stream keeps bytes flowing. Absent/false = single response. */
+  stream?: boolean;
 }
 
 export interface CompletionClient {
@@ -55,7 +58,8 @@ const positive = (v: string | undefined, fallback: number) => {
  *   NARRATIVE_PROVIDER=nvidia|anthropic
  *   NARRATIVE_MODEL=<model id>
  *   NVIDIA_API_KEY / ANTHROPIC_API_KEY
- *   optional: NARRATIVE_BASE_URL (https only), NARRATIVE_TIMEOUT_MS, NARRATIVE_MAX_TOKENS
+ *   optional: NARRATIVE_BASE_URL (https only), NARRATIVE_TIMEOUT_MS, NARRATIVE_MAX_TOKENS,
+ *             NARRATIVE_STREAM=false (NVIDIA streams by default)
  */
 export function loadNarrativeConfig(env: Record<string, string | undefined> = process.env): NarrativeConfigState {
   if (env.NARRATIVE_ENABLED !== "true") return { status: "disabled" };
@@ -87,11 +91,12 @@ export function loadNarrativeConfig(env: Record<string, string | undefined> = pr
       timeoutMs: positive(env.NARRATIVE_TIMEOUT_MS, 60_000),
       maxTokens: positive(env.NARRATIVE_MAX_TOKENS, 3_500),
       minGapMs: provider === "nvidia" ? 2_000 : 0,
+      stream: provider === "nvidia" && env.NARRATIVE_STREAM !== "false",
     },
   };
 }
 
-// ---------------------------------------------------------------- adapters
+// ---------------------------------------------------------------- shared helpers
 
 const redact = (text: string, secret: string) => (secret ? text.split(secret).join("[redacted]") : text);
 
@@ -105,30 +110,113 @@ async function failure(res: Response, secret: string): Promise<ProviderError> {
   return new ProviderError(`HTTP ${res.status}${body ? `: ${body}` : ""}`, res.status);
 }
 
+const isAbort = (e: unknown) => {
+  const name = (e as { name?: string } | null)?.name;
+  return name === "AbortError" || name === "TimeoutError";
+};
+
+/**
+ * Network failures arrive as a bare "fetch failed"; the useful part (ECONNRESET, ETIMEDOUT,
+ * UND_ERR_SOCKET ...) hides in `cause`. Surface it. Aborts and ProviderErrors pass through unchanged.
+ */
+function asProviderError(e: unknown, secret: string): Error {
+  if (e instanceof ProviderError || isAbort(e)) return e as Error;
+  const err = e instanceof Error ? e : new Error(String(e));
+  const cause = (err as { cause?: { code?: unknown; errno?: unknown } }).cause;
+  const code = typeof cause?.code === "string" ? cause.code : typeof cause?.errno === "string" ? cause.errno : "";
+  return new ProviderError(redact(`network error: ${err.message}${code ? ` (${code})` : ""}`, secret));
+}
+
+/** Reads a server-sent-events body, calling onEvent with each parsed `data:` JSON payload until [DONE]. */
+async function readSse(res: Response, onEvent: (data: unknown) => void): Promise<void> {
+  if (!res.body) throw new ProviderError("empty response body");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  /** Returns true when the stream signalled [DONE]. */
+  const handle = (rawLine: string): boolean => {
+    const line = rawLine.replace(/\r$/, "");
+    if (!line.startsWith("data:")) return false;
+    const payload = line.slice(5).trim();
+    if (!payload) return false;
+    if (payload === "[DONE]") return true;
+    let json: unknown;
+    try {
+      json = JSON.parse(payload);
+    } catch {
+      return false; // a malformed line is skipped, not fatal
+    }
+    onEvent(json);
+    return false;
+  };
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let nl = buffer.indexOf("\n");
+    while (nl >= 0) {
+      const line = buffer.slice(0, nl);
+      buffer = buffer.slice(nl + 1);
+      if (handle(line)) {
+        await reader.cancel().catch(() => undefined);
+        return;
+      }
+      nl = buffer.indexOf("\n");
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer) handle(buffer);
+}
+
+// ---------------------------------------------------------------- adapters
+
 /** NVIDIA's hosted endpoint speaks the OpenAI "chat completions" format. */
 export function nvidiaClient(cfg: ProviderConfig): CompletionClient {
   return {
     async complete(prompt, signal) {
-      const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
-        method: "POST",
-        signal,
-        headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${cfg.apiKey}` },
-        body: JSON.stringify({
-          model: cfg.model,
-          messages: [
-            { role: "system", content: prompt.system },
-            { role: "user", content: prompt.user },
-          ],
-          temperature: 0.7,
-          max_tokens: cfg.maxTokens,
-          stream: false,
-        }),
-      });
-      if (!res.ok) throw await failure(res, cfg.apiKey);
-      const data = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
-      const text = data.choices?.[0]?.message?.content;
-      if (typeof text !== "string" || !text.trim()) throw new ProviderError("empty completion");
-      return text;
+      try {
+        const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+          method: "POST",
+          signal,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: cfg.stream ? "text/event-stream" : "application/json",
+            Authorization: `Bearer ${cfg.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: "system", content: prompt.system },
+              { role: "user", content: prompt.user },
+            ],
+            temperature: 0.7,
+            max_tokens: cfg.maxTokens,
+            stream: Boolean(cfg.stream),
+          }),
+        });
+        if (!res.ok) throw await failure(res, cfg.apiKey);
+
+        if (!cfg.stream) {
+          const data = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
+          const text = data.choices?.[0]?.message?.content;
+          if (typeof text !== "string" || !text.trim()) throw new ProviderError("empty completion");
+          return text;
+        }
+
+        let text = "";
+        await readSse(res, (data) => {
+          const d = data as { error?: unknown; choices?: Array<{ delta?: { content?: unknown } }> };
+          if (d.error) throw new ProviderError("the provider reported an error during the stream");
+          const piece = d.choices?.[0]?.delta?.content; // reasoning_content, if any, is deliberately ignored
+          if (typeof piece === "string") text += piece;
+        });
+        if (!text.trim()) throw new ProviderError("empty completion");
+        return text;
+      } catch (e) {
+        throw asProviderError(e, cfg.apiKey);
+      }
     },
   };
 }
@@ -137,22 +225,26 @@ export function nvidiaClient(cfg: ProviderConfig): CompletionClient {
 export function anthropicClient(cfg: ProviderConfig): CompletionClient {
   return {
     async complete(prompt, signal) {
-      const res = await fetch(`${cfg.baseUrl}/messages`, {
-        method: "POST",
-        signal,
-        headers: { "Content-Type": "application/json", "x-api-key": cfg.apiKey, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({
-          model: cfg.model,
-          max_tokens: cfg.maxTokens,
-          system: prompt.system,
-          messages: [{ role: "user", content: prompt.user }],
-        }),
-      });
-      if (!res.ok) throw await failure(res, cfg.apiKey);
-      const data = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
-      const text = (data.content ?? []).filter((b) => b.type === "text" && typeof b.text === "string").map((b) => b.text).join("");
-      if (!text.trim()) throw new ProviderError("empty completion");
-      return text;
+      try {
+        const res = await fetch(`${cfg.baseUrl}/messages`, {
+          method: "POST",
+          signal,
+          headers: { "Content-Type": "application/json", "x-api-key": cfg.apiKey, "anthropic-version": "2023-06-01" },
+          body: JSON.stringify({
+            model: cfg.model,
+            max_tokens: cfg.maxTokens,
+            system: prompt.system,
+            messages: [{ role: "user", content: prompt.user }],
+          }),
+        });
+        if (!res.ok) throw await failure(res, cfg.apiKey);
+        const data = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
+        const text = (data.content ?? []).filter((b) => b.type === "text" && typeof b.text === "string").map((b) => b.text).join("");
+        if (!text.trim()) throw new ProviderError("empty completion");
+        return text;
+      } catch (e) {
+        throw asProviderError(e, cfg.apiKey);
+      }
     },
   };
 }
