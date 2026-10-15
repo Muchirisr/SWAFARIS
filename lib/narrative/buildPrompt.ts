@@ -4,7 +4,7 @@
 
 import { LIMITS, type BriefFact, type NarrativeBrief } from "./types";
 
-export const NARRATIVE_PROMPT_VERSION = "1";
+export const NARRATIVE_PROMPT_VERSION = "2";
 
 export interface NarrativePrompt {
   version: string;
@@ -79,7 +79,7 @@ Return one JSON object with exactly these keys and no others:
       "timelineDetail": "${range(LIMITS.detail)}: one concrete thing they will live or notice here",
       "cardReason": "${range(LIMITS.reason)}: why this lodge, for this traveler, in this role",
       "whySelected": ["2 to 3 short bullets, each ${range(LIMITS.bullet)}, each a different reason"],
-      "usedFacts": ["ids you relied on, e.g. T.state, S1.feel"]
+      "usedFacts": ["the 3 to 8 ids that matter most, e.g. T.state, S1.feel"]
     }
   ]
 }

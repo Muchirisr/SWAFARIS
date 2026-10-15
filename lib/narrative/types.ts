@@ -107,7 +107,7 @@ export const stopNarrativeSchema = z
     timelineDetail: text(LIMITS.detail), // -> timeline[i].highlights[0]
     cardReason: text(LIMITS.reason), // -> experienceCards[i].emotionalDescription
     whySelected: z.array(text(LIMITS.bullet)).min(2).max(3), // -> experienceCards[i].whySelected
-    usedFacts: z.array(z.string().min(1)).min(2).max(12),
+    usedFacts: z.array(z.string().min(2)).min(2).max(40),
   })
   .strict();
 
