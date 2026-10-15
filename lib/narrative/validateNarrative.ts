@@ -23,6 +23,12 @@ const BANNED: Array<[RegExp, string]> = [
   [/\b\d+(?:\.\d+)?h\b/i, "gives an exact driving time"],
   [/\b(?:one|two|three|four|five|six|seven|eight|nine|ten)(?:\s+and a half)?\s+hours?\b/i, "gives an exact driving time"],
   [/\b\d+(?:\.\d+)?\s*(?:km|kilomet(?:er|re)s?|miles?)\b/i, "gives an exact distance"],
+  [/\bcortisol\b|\bhormon\w*|\bserotonin\b|\bdopamine\b|\bnervous system\b|\bblood pressure\b|\bheart rate\b|\bscientifically\b|\bclinically\b|\bproven to\b/i, "makes a health or science claim"],
+  [/\bguarantee\w*/i, "promises or guarantees something"],
+  [
+    /\byou(?:'ll|\u2019ll| will)\b[^.!?]{0,140}\b(?:elephants?|giraffes?|lions?|leopards?|cheetahs?|rhinos?|zebras?|buffalos?|buffaloes|hippos?|wildlife|predators?|animals?)\b/i,
+    "promises a wildlife sighting (use 'you may' or 'guests often')",
+  ],
 ];
 
 /** The old template lines. They must never come back. */
@@ -56,6 +62,21 @@ function textsOf(n: JourneyNarrative): Array<{ where: string; text: string }> {
 
 const firstWords = (s: string, n = 5) => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean).slice(0, n).join(" ");
 
+const valueAt = (root: unknown, path: ReadonlyArray<PropertyKey>): unknown =>
+  path.reduce<unknown>((cur, key) => (cur !== null && typeof cur === "object" ? (cur as Record<string, unknown>)[String(key)] : undefined), root);
+
+/** A shape problem in words a repair attempt can act on: length errors say how long the text is and what the limit is. */
+function shapeProblem(issue: { code: string; path: PropertyKey[]; message: string; maximum?: unknown; minimum?: unknown }, data: unknown): string {
+  const value = valueAt(data, issue.path);
+  if (typeof value === "string" && issue.code === "too_big") {
+    return `shape: too long: ${value.length} characters, maximum ${String(issue.maximum)}. Shorten it.`;
+  }
+  if (typeof value === "string" && issue.code === "too_small") {
+    return `shape: too short: ${value.length} characters, minimum ${String(issue.minimum)}. Lengthen it.`;
+  }
+  return `shape: ${issue.message}`;
+}
+
 export function validateNarrative(
   raw: unknown,
   brief: NarrativeBrief,
@@ -78,7 +99,10 @@ export function validateNarrative(
     return {
       ok: false,
       narrative: null,
-      issues: parsed.error.issues.map((i) => ({ where: i.path.map(String).join(".") || "output", problem: `shape: ${i.message}` })),
+      issues: parsed.error.issues.map((i) => ({
+        where: i.path.map(String).join(".") || "output",
+        problem: shapeProblem(i as unknown as { code: string; path: PropertyKey[]; message: string; maximum?: unknown; minimum?: unknown }, data),
+      })),
     };
   }
   const n = parsed.data;
@@ -104,7 +128,7 @@ export function validateNarrative(
     if (!s.usedFacts.some((id) => id.startsWith(`${own.key}.`))) add(`stops.${i}.usedFacts`, `must cite at least one fact about this stop (${own.key}.*)`);
   });
 
-  // 5. wording: nothing technical, no exact figures, none of the old stock lines, no foreign lodges
+  // 5. wording: nothing technical, no exact figures, no health claims or promised sightings, none of the old stock lines, no foreign lodges
   const texts = textsOf(n);
   const routeNames = brief.stops.map((s) => s.name.toLowerCase());
   for (const { where, text } of texts) {
