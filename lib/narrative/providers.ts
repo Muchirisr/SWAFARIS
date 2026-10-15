@@ -20,6 +20,9 @@ export interface ProviderConfig {
   /** Receive the reply as a stream (server-sent events) instead of waiting for it whole. Long silent
    *  requests are often cut by networks; a stream keeps bytes flowing. Absent/false = single response. */
   stream?: boolean;
+  /** NVIDIA only. Extra JSON fields merged into the request body (for example a model's "thinking off"
+   *  switch). The core fields (model, messages, temperature, max_tokens, stream) always win. */
+  extraBody?: Record<string, unknown>;
 }
 
 export interface CompletionClient {
@@ -59,7 +62,8 @@ const positive = (v: string | undefined, fallback: number) => {
  *   NARRATIVE_MODEL=<model id>
  *   NVIDIA_API_KEY / ANTHROPIC_API_KEY
  *   optional: NARRATIVE_BASE_URL (https only), NARRATIVE_TIMEOUT_MS, NARRATIVE_MAX_TOKENS,
- *             NARRATIVE_STREAM=false (NVIDIA streams by default)
+ *             NARRATIVE_STREAM=false (NVIDIA streams by default),
+ *             NARRATIVE_EXTRA_BODY='{"json":"object"}' (NVIDIA only)
  */
 export function loadNarrativeConfig(env: Record<string, string | undefined> = process.env): NarrativeConfigState {
   if (env.NARRATIVE_ENABLED !== "true") return { status: "disabled" };
@@ -81,6 +85,18 @@ export function loadNarrativeConfig(env: Record<string, string | undefined> = pr
   const baseUrl = (env.NARRATIVE_BASE_URL?.trim() || DEFAULT_BASE[provider]).replace(/\/+$/, "");
   if (!/^https:\/\//.test(baseUrl)) return { status: "misconfigured", reason: "NARRATIVE_BASE_URL must start with https://" };
 
+  let extraBody: Record<string, unknown> | undefined;
+  const rawExtra = env.NARRATIVE_EXTRA_BODY?.trim();
+  if (rawExtra) {
+    try {
+      const parsed: unknown = JSON.parse(rawExtra);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+      extraBody = parsed as Record<string, unknown>;
+    } catch {
+      return { status: "misconfigured", reason: "NARRATIVE_EXTRA_BODY must be a JSON object" };
+    }
+  }
+
   return {
     status: "ready",
     config: {
@@ -92,6 +108,7 @@ export function loadNarrativeConfig(env: Record<string, string | undefined> = pr
       maxTokens: positive(env.NARRATIVE_MAX_TOKENS, 3_500),
       minGapMs: provider === "nvidia" ? 2_000 : 0,
       stream: provider === "nvidia" && env.NARRATIVE_STREAM !== "false",
+      extraBody: provider === "nvidia" ? extraBody : undefined,
     },
   };
 }
@@ -99,6 +116,8 @@ export function loadNarrativeConfig(env: Record<string, string | undefined> = pr
 // ---------------------------------------------------------------- shared helpers
 
 const redact = (text: string, secret: string) => (secret ? text.split(secret).join("[redacted]") : text);
+const len = (v: unknown) => (typeof v === "string" ? v.length : 0);
+const str = (v: unknown) => (typeof v === "string" ? v : null);
 
 async function failure(res: Response, secret: string): Promise<ProviderError> {
   let body = "";
@@ -125,6 +144,17 @@ function asProviderError(e: unknown, secret: string): Error {
   const cause = (err as { cause?: { code?: unknown; errno?: unknown } }).cause;
   const code = typeof cause?.code === "string" ? cause.code : typeof cause?.errno === "string" ? cause.errno : "";
   return new ProviderError(redact(`network error: ${err.message}${code ? ` (${code})` : ""}`, secret));
+}
+
+/** An empty answer, with enough numbers to tell WHY (no output at all, or the budget spent on thinking). */
+function emptyCompletion(where: string, answerChars: number, reasoningChars: number, finish: string | null, tokens: number | null): ProviderError {
+  const parts = [`${answerChars} chars of answer`, `${reasoningChars} chars of reasoning`, `finish_reason=${finish ?? "none"}`];
+  if (tokens !== null) parts.push(`${tokens} tokens`);
+  const advice =
+    finish === "length"
+      ? ". The model used its whole token budget before finishing its answer: raise NARRATIVE_MAX_TOKENS (and NARRATIVE_TIMEOUT_MS), or switch its thinking off with NARRATIVE_EXTRA_BODY"
+      : "";
+  return new ProviderError(`empty completion (${where}: ${parts.join(", ")})${advice}`);
 }
 
 /** Reads a server-sent-events body, calling onEvent with each parsed `data:` JSON payload until [DONE]. */
@@ -186,6 +216,7 @@ export function nvidiaClient(cfg: ProviderConfig): CompletionClient {
             Authorization: `Bearer ${cfg.apiKey}`,
           },
           body: JSON.stringify({
+            ...cfg.extraBody,
             model: cfg.model,
             messages: [
               { role: "system", content: prompt.system },
@@ -199,20 +230,39 @@ export function nvidiaClient(cfg: ProviderConfig): CompletionClient {
         if (!res.ok) throw await failure(res, cfg.apiKey);
 
         if (!cfg.stream) {
-          const data = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
-          const text = data.choices?.[0]?.message?.content;
-          if (typeof text !== "string" || !text.trim()) throw new ProviderError("empty completion");
+          const data = (await res.json()) as {
+            choices?: Array<{ finish_reason?: unknown; message?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } }>;
+          };
+          const choice = data.choices?.[0];
+          const text = choice?.message?.content;
+          if (typeof text !== "string" || !text.trim()) {
+            throw emptyCompletion("response", len(text), len(choice?.message?.reasoning_content) + len(choice?.message?.reasoning), str(choice?.finish_reason), null);
+          }
           return text;
         }
 
+        const stats = { events: 0, answer: 0, reasoning: 0, finish: null as string | null, tokens: null as number | null };
         let text = "";
         await readSse(res, (data) => {
-          const d = data as { error?: unknown; choices?: Array<{ delta?: { content?: unknown } }> };
+          stats.events++;
+          const d = data as {
+            error?: unknown;
+            usage?: { completion_tokens?: unknown };
+            choices?: Array<{ finish_reason?: unknown; delta?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } }>;
+          };
           if (d.error) throw new ProviderError("the provider reported an error during the stream");
-          const piece = d.choices?.[0]?.delta?.content; // reasoning_content, if any, is deliberately ignored
-          if (typeof piece === "string") text += piece;
+          if (typeof d.usage?.completion_tokens === "number") stats.tokens = d.usage.completion_tokens;
+          const choice = d.choices?.[0];
+          if (typeof choice?.finish_reason === "string") stats.finish = choice.finish_reason;
+          const delta = choice?.delta;
+          if (typeof delta?.content === "string") {
+            text += delta.content;
+            stats.answer += delta.content.length;
+          }
+          // The model's private thinking is counted for diagnostics but never used as the answer.
+          stats.reasoning += len(delta?.reasoning_content) + len(delta?.reasoning);
         });
-        if (!text.trim()) throw new ProviderError("empty completion");
+        if (!text.trim()) throw emptyCompletion(`stream of ${stats.events} events`, stats.answer, stats.reasoning, stats.finish, stats.tokens);
         return text;
       } catch (e) {
         throw asProviderError(e, cfg.apiKey);
