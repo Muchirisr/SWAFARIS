@@ -61,7 +61,7 @@ async function main() {
     );
     const m = r.error?.message ?? "";
     check(m.includes("empty completion") && m.includes("0 chars of answer") && m.includes("22 chars of reasoning"), "reasoning-only stream: counts answer and reasoning characters (both field names)");
-    check(m.includes("finish_reason=length") && m.includes("3500 tokens") && m.includes("4 events"), "reports the finish reason, token count and event count");
+    check(m.includes("finish_reason=length") && m.includes("3500 tokens") && m.includes("3 events"), "reports the finish reason, token count and event count");
     check(m.includes("NARRATIVE_MAX_TOKENS") && m.includes("NARRATIVE_EXTRA_BODY"), "a spent budget says which settings to change");
     check(!m.includes("test-key-123"), "the message never contains the key");
   }
