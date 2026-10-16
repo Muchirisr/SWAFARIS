@@ -29,6 +29,7 @@ const BANNED: Array<[RegExp, string]> = [
     /\byou(?:'ll|\u2019ll| will)\b[^.!?]{0,140}\b(?:elephants?|giraffes?|lions?|leopards?|cheetahs?|rhinos?|zebras?|buffalos?|buffaloes|hippos?|wildlife|predators?|animals?)\b/i,
     "promises a wildlife sighting (use 'you may' or 'guests often')",
   ],
+  [/\b(?:the|this|a|an) (?:traveller|traveler)s?\b/i, "refers to the traveler in the third person (speak to 'you')"],
 ];
 
 /** The old template lines. They must never come back. */
@@ -44,6 +45,16 @@ const STOCK = [
   "traveler profile",
 ];
 
+/** Specific animals. Generic words (wildlife, animals) are deliberately not here: "your interest in wildlife" is fine. */
+const SPECIES = /\b(?:elephants?|giraffes?|lions?|lionesses?|leopards?|cheetahs?|rhinos?|rhinoceros(?:es)?|zebras?|buffalos?|buffaloes|hippos?|hippopotam(?:us|uses|i)|wildebeest|gazelles?|antelopes?|impalas?|predators?|crocodiles?|flamingos?)\b/i;
+const HEDGE = /\b(?:may|might|can|could|often|sometimes|usually|typically|occasionally|chance|possible|possibly|likely|tend|tends|at times)\b|if you(?:'re| are)? lucky|some mornings|many mornings/i;
+const SECOND_PERSON = /\byou(?:r|rs|rself|'re|'ll|'ve|\u2019re|\u2019ll|\u2019ve)?\b/i;
+const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const numbersIn = (t: string): string[] => (t.match(NUMBER) ?? []).map((x) => x.replace(/[,.]+$/, ""));
+const sentencesOf = (t: string): string[] => t.match(/[^.!?]+[.!?]*/g) ?? [t];
+
 function textsOf(n: JourneyNarrative): Array<{ where: string; text: string }> {
   const out: Array<{ where: string; text: string }> = [
     { where: "journeyPhilosophy", text: n.journeyPhilosophy },
@@ -58,6 +69,34 @@ function textsOf(n: JourneyNarrative): Array<{ where: string; text: string }> {
     s.whySelected.forEach((b, j) => out.push({ where: `stops.${i}.whySelected.${j}`, text: b }));
   });
   return out;
+}
+
+const needsSecondPerson = (where: string) => where === "journeyPhilosophy" || where === "whyThisFits" || /^stops\.\d+\.cardReason$/.test(where);
+
+/** Removes lodge names (and their name without a trailing "Lodge", "Camp", ...) so "Elephant Camp" is not read as a sighting. */
+function stripNames(text: string, names: string[]): string {
+  let out = text;
+  for (const name of names) {
+    const base = name.replace(/\s+(?:lodge|camp|hotel|resort|cottages?|house|villa|retreat|spa|suites|safari)\b.*$/i, "").trim();
+    for (const variant of new Set([name, base])) {
+      if (variant.length >= 3) out = out.split(new RegExp(escapeRe(variant), "gi")).join(" ");
+    }
+  }
+  return out;
+}
+
+/** The traveler's own type labels, read from the brief ("Burned-Out Executives", ...), as patterns that also match singular and plural. */
+function typeLabelPatterns(brief: NarrativeBrief): RegExp[] {
+  const fact = brief.traveler.facts.find((f) => f.id === "T.type");
+  const m = fact?.text.match(/Primary traveler type:\s*(.+?)\.\s*Secondary:\s*(.+?)\.\s*Finer type:\s*(.+?)\.?\s*$/);
+  if (!m) return [];
+  const patterns: RegExp[] = [];
+  for (const label of [m[1], m[2], m[3]]) {
+    const words = label.trim().replace(/s$/i, "").split(/[-\s]+/).filter(Boolean);
+    if (words.join("").length < 4) continue;
+    patterns.push(new RegExp(`\\b${words.map(escapeRe).join("[-\\s]+")}s?\\b`, "i"));
+  }
+  return patterns;
 }
 
 const firstWords = (s: string, n = 5) => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean).slice(0, n).join(" ");
@@ -128,11 +167,25 @@ export function validateNarrative(
     if (!s.usedFacts.some((id) => id.startsWith(`${own.key}.`))) add(`stops.${i}.usedFacts`, `must cite at least one fact about this stop (${own.key}.*)`);
   });
 
-  // 5. wording: nothing technical, no exact figures, no health claims or promised sightings, none of the old stock lines, no foreign lodges
+  // 5. wording: nothing technical, no invented figures, no health claims, certain sightings or type labels,
+  //    none of the old stock lines, no foreign lodges, and the traveler is spoken to as "you"
   const texts = textsOf(n);
   const routeNames = brief.stops.map((s) => s.name.toLowerCase());
+  const labelPatterns = typeLabelPatterns(brief);
+  const factNumbers = new Set<string>();
+  for (const f of [...brief.traveler.facts, ...brief.route.facts, ...brief.stops.flatMap((s) => s.facts)]) {
+    for (const num of numbersIn(f.text)) factNumbers.add(num);
+  }
+  const stopNames = brief.stops.map((s) => s.name);
+
   for (const { where, text } of texts) {
     for (const [re, msg] of BANNED) if (re.test(text)) add(where, msg);
+
+    for (const re of labelPatterns) {
+      const m = text.match(re);
+      if (m) add(where, `refers to the traveler by type label ("${m[0]}"): speak about their situation and say 'you'`);
+    }
+
     const low = text.toLowerCase();
     for (const s of STOCK) if (low.includes(s)) add(where, `uses stock wording: "${s}"`);
     for (const other of opts.otherLodgeNames ?? []) {
@@ -140,6 +193,18 @@ export function validateNarrative(
       if (o.length < 4 || routeNames.some((r) => r.includes(o) || o.includes(r))) continue;
       if (low.includes(o)) add(where, `mentions a lodge that is not in this journey (${other})`);
     }
+
+    for (const num of new Set(numbersIn(text))) {
+      if (!factNumbers.has(num)) add(where, `uses a figure that is not in the facts ("${num}")`);
+    }
+
+    for (const sentence of sentencesOf(stripNames(text, stopNames))) {
+      if (SPECIES.test(sentence) && !HEDGE.test(sentence)) {
+        add(where, `states wildlife as certain ("${sentence.trim().slice(0, 70)}"): hedge it with may, often or sometimes`);
+      }
+    }
+
+    if (needsSecondPerson(where) && !SECOND_PERSON.test(text)) add(where, "does not speak to the traveler (use 'you' or 'your')");
   }
 
   // 6. specificity: nothing repeated across stops

@@ -1,5 +1,6 @@
 // scripts/narrative-rules-test.ts
-// Tests the validator's newer rules: length messages with counts, health claims, guarantees, wildlife promises.
+// Tests the validator's integrity rules: length messages with counts, health claims, guarantees, wildlife promises
+// and hedging, second person, type labels, and figures that must come from the facts.
 // Hand-built brief and narrative; no database, no network, no API key.
 //   npx tsx scripts/narrative-rules-test.ts
 import { validateNarrative } from "@/lib/narrative/validateNarrative";
@@ -12,6 +13,7 @@ const brief: NarrativeBrief = {
   traveler: {
     identityTitle: "The Reclaimer",
     facts: [
+      { id: "T.type", text: "Primary traveler type: Burned-Out Executives. Secondary: Slow Travelers. Finer type: Incognito Ascetic." },
       { id: "T.state", text: "How they arrive: Burned out." },
       { id: "T.pace", text: "The pace they want: Slow Immersion." },
       { id: "T.restoration", text: "How much restoration they need: Deep Renewal." },
@@ -22,7 +24,11 @@ const brief: NarrativeBrief = {
     { key: "S1", lodgeId: "lodge-alpha", name: "Lodge Alpha", region: "Synthetic Region", act: "immersion", actTitle: "Immersion", dayRange: "Days 1-3",
       facts: [{ id: "S1.feel", text: "Calm, shaded and unhurried." }, { id: "S1.role", text: "Opening Immersion." }] },
     { key: "S2", lodgeId: "lodge-beta", name: "Lodge Beta", region: "Synthetic Region", act: "reflection", actTitle: "Reflection", dayRange: "Days 4-7",
-      facts: [{ id: "S2.feel", text: "Quiet, private and slow." }, { id: "S2.role", text: "Recovery." }] },
+      facts: [
+        { id: "S2.feel", text: "Quiet, private and slow." },
+        { id: "S2.role", text: "Recovery." },
+        { id: "S2.character", text: "Lodge Beta sits in a 12,000-acre private valley." },
+      ] },
   ],
 };
 
@@ -60,8 +66,8 @@ const mutate = (fn: (n: JourneyNarrative) => void): JourneyNarrative => {
   return n;
 };
 
-function run(name: string, narrative: JourneyNarrative, shouldPass: boolean, expectIncludes: string[] = []) {
-  const r = validateNarrative(JSON.stringify(narrative), brief);
+function run(name: string, narrative: JourneyNarrative, shouldPass: boolean, expectIncludes: string[] = [], b: NarrativeBrief = brief) {
+  const r = validateNarrative(JSON.stringify(narrative), b);
   const text = r.issues.map((i) => `${i.where}: ${i.problem}`).join(" | ").toLowerCase();
   const ok = r.ok === shouldPass && expectIncludes.every((s) => text.includes(s.toLowerCase()));
   if (!ok) failures++;
@@ -71,6 +77,15 @@ function run(name: string, narrative: JourneyNarrative, shouldPass: boolean, exp
 console.log("--- baseline and allowed wording");
 run("the baseline narrative is valid", good, true);
 run("careful wording about wildlife is allowed", mutate((n) => { n.stops[0].timelineDetail = "You may see elephants along the river on some mornings."; }), true);
+run("a hedged species in a bullet is allowed", mutate((n) => { n.stops[0].whySelected[0] = "Elephants often pass by the veranda at dawn"; }), true);
+run(
+  "a species word inside a lodge name is not a sighting",
+  JSON.parse(JSON.stringify(good).split("Lodge Alpha").join("Elephant Camp")),
+  true,
+  [],
+  JSON.parse(JSON.stringify(brief).split("Lodge Alpha").join("Elephant Camp"))
+);
+run("a figure that appears in the facts is allowed", mutate((n) => { n.stops[1].timelineDetail = "The days here sit in a 12,000-acre private valley, with long stretches that need no organising."; }), true);
 
 console.log("--- length messages carry counts");
 const longReason = good.stops[0].cardReason + " " + "More words that make this card far too long for its space. ".repeat(8);
@@ -83,6 +98,29 @@ run("a nervous-system claim is rejected", mutate((n) => { n.stops[1].cardReason 
 run("a guarantee is rejected", mutate((n) => { n.stops[1].whySelected[0] = "Guaranteed calm from the first evening onward"; }), false, ["guarantees"]);
 run("a promised sighting is rejected", mutate((n) => { n.stops[0].timelineDetail = "You will watch elephants cross the river while you drink your morning coffee."; }), false, ["promises a wildlife sighting"]);
 run("a promised sighting with the contraction is rejected", mutate((n) => { n.stops[0].timelineDetail = "You'll sip coffee on the veranda as the giraffes drift across the valley below."; }), false, ["promises a wildlife sighting"]);
+
+console.log("--- hedging, second person, labels, figures");
+run("an unhedged species in a bullet is rejected", mutate((n) => { n.stops[0].whySelected[0] = "Private veranda with elephant sightings"; }), false, ["wildlife as certain"]);
+run("an unhedged species in a detail line is rejected", mutate((n) => { n.stops[0].timelineDetail = "Elephants move slowly through the riverbed below your veranda every morning."; }), false, ["wildlife as certain"]);
+run(
+  "a type label is rejected",
+  mutate((n) => { n.journeyPhilosophy = "This journey is for a burned-out executive who needs deep rest, so it begins by asking very little and lets the first days be quiet, then offers a deeper stillness at each stop, from the shaded calm of Lodge Alpha to the quiet of Lodge Beta."; }),
+  false,
+  ["type label"]
+);
+run(
+  "'a traveler' in the third person is rejected",
+  mutate((n) => { n.whyThisFits = "Suited to a traveler who wants to recover and feel refreshed rather than entertained, this route keeps its pace slow, lets wildlife come to the guest instead of chasing it, and finishes at the place where switching off completely is easiest."; }),
+  false,
+  ["third person"]
+);
+run(
+  "a card that never says 'you' is rejected",
+  mutate((n) => { n.stops[0].cardReason = "Lodge Alpha opens the journey with calm instead of intensity: wide shaded grounds, an unhurried pace and nothing to prove, so the first nights can simply restore body and mind after a long arrival."; }),
+  false,
+  ["does not speak to the traveler"]
+);
+run("a figure that is not in the facts is rejected", mutate((n) => { n.stops[0].timelineDetail = "Mornings start with birdsong across 44,000 acres of shaded paths, and the pace is entirely yours."; }), false, ["not in the facts", "44,000"]);
 
 console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
