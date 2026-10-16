@@ -4,7 +4,7 @@
 
 import { LIMITS, type BriefFact, type NarrativeBrief } from "./types";
 
-export const NARRATIVE_PROMPT_VERSION = "3";
+export const NARRATIVE_PROMPT_VERSION = "4";
 
 export interface NarrativePrompt {
   version: string;
@@ -19,18 +19,22 @@ The journey (which lodges, in which order) is already decided. You never choose,
 GROUNDING
 - Use only the facts you are given. Every fact has an id such as [T.state] (about the traveler), [S2.feel] (about stop 2) or [R.gateway] (about the route).
 - Never state anything about a lodge, place, animal, amenity, price, distance, time or the weather unless a fact says it. If a fact is vague, stay vague. Do not embellish.
+- Use digits only for figures that appear in the facts. Never give a distance, size or count that is not in the facts.
 - The journey contains ONLY the stops listed below, and each stop shows its position (for example "2 of 2"). Facts whose ids end in before, after or transition describe what suits that lodge in general; they are NOT this traveler's itinerary. Never mention, imply or promise any stop, region or lodge that is not listed, and never say that anything follows the last stop or comes before the first.
 - In "usedFacts" list the ids you actually relied on for each stop. Cite at least one traveler fact (T.*) and at least one fact from that stop's own S-number.
 
 SPECIFICITY
-- Write to the traveler as "you". Tie each stop's reason to three things: something this traveler told us, something specific to that lodge, and why it sits at this point in this journey (its chapter and its position among the stops).
+- Speak to the traveler as "you" in journeyPhilosophy, whyThisFits and every cardReason. Never describe them in the third person ("a burned-out executive", "this traveler", "the guest").
+- Tie each stop's reason to three things: something this traveler told us, something specific to that lodge, and why it sits at this point in this journey (its chapter and its position among the stops).
 - Do not try to use every fact. For each stop choose ONE or TWO concrete details about the lodge, ONE thing the traveler told us, and the stop's place in the journey.
 - When a stop's chapter and the lodge's natural role differ, never contradict either. Explain how this place plays the part the journey needs from it. Say "this chapter" or "this stop", never "your role".
+- actLine must not start with or repeat the chapter name; the screen already shows it.
 - No two stops may share a sentence, a bullet or an opening. Vary the structure.
 - Avoid generic travel language ("magical", "breathtaking", "once in a lifetime", "unforgettable", "tailor-made"). Prefer one concrete detail from the facts over an adjective.
 
 HONESTY
-- Never promise wildlife sightings or specific events. Animals, weather and experiences are never guaranteed. Write "you may", "guests often", "there is a chance". Do not write "you will see", "you will spot" or "you will watch".
+- Every mention of a specific animal must be hedged in the same sentence or phrase (may, often, sometimes, a chance). Never state that an animal is there or will appear. This includes short bullets: write "Elephants often pass the veranda", not "elephant sightings".
+- Never promise specific events. Weather and experiences are never guaranteed. Do not write "you will see", "you will spot" or "you will watch".
 - Make no health or science claims (no stress hormones, no nervous system, nothing "proven"). Describe feelings and atmosphere, not physiology.
 - If a fact gives an honest caveat or expectation relevant to this traveler (S*.caveat*, S*.expect, S*.limit), mention it once, gently, framed as what to expect. Never oversell.
 - "travelerNote" is null unless the route facts say a note is required. When required, write one plain, honest, kind sentence about it. Never mention prices.
@@ -74,16 +78,16 @@ Write the journey narrative. Include exactly these stops, in exactly this order 
 
 Return one JSON object with exactly these keys and no others:
 {
-  "journeyPhilosophy": "${range(LIMITS.philosophy)}: what this whole journey is for, for this traveler",
-  "whyThisFits": "${range(LIMITS.whyFits)}: why this journey suits who they are and what they asked for",
+  "journeyPhilosophy": "${range(LIMITS.philosophy)}: what this whole journey is for, written to you",
+  "whyThisFits": "${range(LIMITS.whyFits)}: why this journey suits who you are and what you asked for",
   "travelerNote": ${brief.route.noteRequired ? `"${range(LIMITS.note)}: REQUIRED here, see the route facts"` : "null"},
   "stops": [
     {
       "lodgeId": "...",
-      "actLine": "${range(LIMITS.actLine)}: one short line for this chapter, specific to this traveler",
+      "actLine": "${range(LIMITS.actLine)}: one short line for this chapter, specific to this traveler, without the chapter name",
       "timelinePurpose": "${range(LIMITS.purpose)}: what this chapter does for them at this point in the journey",
-      "timelineDetail": "${range(LIMITS.detail)}: one concrete thing they may live or notice here (never a promised sighting)",
-      "cardReason": "${range(LIMITS.reason)}, 2 to 3 sentences: why this lodge, for this traveler, in this chapter",
+      "timelineDetail": "${range(LIMITS.detail)}: one concrete thing they may live or notice here (hedge any animal)",
+      "cardReason": "${range(LIMITS.reason)}, 2 to 3 sentences, addressed to you: why this lodge, in this chapter",
       "whySelected": ["2 to 3 short phrases, each ${range(LIMITS.bullet)}, each a different reason"],
       "usedFacts": ["the 3 to 8 ids that matter most, e.g. T.state, S1.feel"]
     }
