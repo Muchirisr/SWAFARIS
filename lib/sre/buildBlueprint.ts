@@ -13,7 +13,8 @@ import { scoreProfile } from "@/lib/stm/scoreProfile";
 import { resolveIdentity } from "@/lib/travelerIdentity/identityLookup";
 import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
-import { sequenceJourney } from "@/lib/jse/sequenceJourney";
+import { rankJourneyRoutes, sequenceJourney } from "@/lib/jse/sequenceJourney";
+import { enrichWithNarrative } from "@/lib/narrative/enrichBlueprint";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
@@ -63,7 +64,12 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
 
   const scores = scoreLodges(profile, lodges);
   const scoreMap = new Map(scores.map((s) => [s.lodgeId, s]));
-  const sequence = sequenceJourney(profile, scores, lodges);
+
+  // One route search. sequenceJourney() is by definition rankJourneyRoutes(...)[0].sequence, so the lodges chosen are
+  // identical; keeping the whole route also gives the narrative layer the legs and flags. If no route exists we fall
+  // back to sequenceJourney(), which returns the same empty sequence it always has.
+  const route = rankJourneyRoutes(profile, scores, lodges, { maxRoutes: 1 })[0] ?? null;
+  const sequence = route ? route.sequence : sequenceJourney(profile, scores, lodges);
   const compass = buildCompass(profile);
 
   const architecture: JourneyArchitectureStage[] = sequence.entries.map((e) => ({
@@ -108,7 +114,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     philosophy: "Explore deeply. Rest intentionally. Return transformed.",
   };
 
-  return {
+  const blueprint: JourneyBlueprint = {
     identityTitle,
     identitySlug,
     journeyTheme: sequence.theme,
@@ -120,4 +126,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     timeline,
     summary,
   };
+
+  // Off by default (NARRATIVE_ENABLED). Never throws; on any problem it returns this same blueprint with template text.
+  return enrichWithNarrative({ blueprint, answers, profile, route, scores, lodges });
 }
