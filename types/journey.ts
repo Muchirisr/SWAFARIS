@@ -67,7 +67,7 @@ export interface JourneySummary {
  */
 export interface JourneyBlueprint {
   identityTitle: string;              // e.g. "The Conscious Explorer"
-   identitySlug: string; // NEW
+  identitySlug: string; // NEW
   journeyTheme: string;               // e.g. "From exhaustion to wonder."
   journeyPhilosophy: string;          // narrative paragraph, Section 2
   compass: JourneyCompass;            // Section 3
@@ -76,6 +76,11 @@ export interface JourneyBlueprint {
   experienceCards: ExperienceCard[];  // Section 6
   timeline: JourneyChapter[];         // Screen 5
   summary: JourneySummary;            // Section 7
+  /** Where the traveler-facing text came from: written for this traveler ("ai") or the fixed templates ("template"). */
+  narrativeSource?: "ai" | "template";
+  /** One honest sentence about the journey (for example that some stops sit outside the stated budget). Set only when
+   *  narrativeSource is "ai". Not persisted yet: it is returned by the API but not saved with the blueprint. */
+  travelerNote?: string | null;
 }
 /** Handle to the persisted copy of a blueprint. Deliberately NOT part of
  *  JourneyBlueprint, which stays the pure SRE output. */
