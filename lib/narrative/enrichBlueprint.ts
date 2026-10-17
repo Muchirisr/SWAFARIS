@@ -46,9 +46,9 @@ function warnOnce(key: string, message: string) {
   console.warn(`[narrative] ${message}`);
 }
 
-/** Problem categories only (quotes and numbers removed), so a log line never carries the model's or the traveler's words. */
+/** Field paths and counts only (quoted text removed), so a log line never carries the model's or the traveler's words. */
 const categories = (issues: ValidationIssue[]) =>
-  [...new Set(issues.map((i) => i.problem.replace(/"[^"]*"/g, '"..."').replace(/\d+/g, "N")))].slice(0, 6).join("; ");
+  issues.slice(0, 6).map((i) => `${i.where}: ${i.problem.replace(/"[^"]*"/g, '"..."')}`).join("; ");
 
 export async function enrichWithNarrative(input: EnrichInput, deps: EnrichDeps = {}): Promise<JourneyBlueprint> {
   const { blueprint } = input;
