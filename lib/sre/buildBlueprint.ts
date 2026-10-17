@@ -15,6 +15,7 @@ import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
 import { rankJourneyRoutes, sequenceJourney } from "@/lib/jse/sequenceJourney";
 import { enrichWithNarrative } from "@/lib/narrative/enrichBlueprint";
+import { safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
@@ -79,6 +80,8 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     lodgeId: e.lodgeId,
   }));
 
+  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts:
+  // knowledge-base fields such as bestUsedFor are written for administrators and are never shown as they are.
   const experienceCards: ExperienceCard[] = sequence.entries.map((e) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const score = scoreMap.get(e.lodgeId)!;
@@ -88,7 +91,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
       region: lodge.region,
       journeyRole: lodge.experienceDNA.journeyRole,
       tags: lodge.experienceDNA.emotionalTone.slice(0, 3),
-      emotionalDescription: lodge.whyChosen.split(". ")[0] + ".",
+      emotionalDescription: safeDescription(lodge.whyChosen, lodge.name, lodge.region),
       whySelected: score.strengths,
       tier: score.tier,
     };
@@ -96,13 +99,14 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
 
   const timeline: JourneyChapter[] = sequence.entries.map((e) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
+    const setting = settingLine(lodge.ecosystem);
     return {
       dayRange: e.dayRange,
       title: ACT_TITLES[e.act],
       region: lodge.region,
       purpose: ACT_PURPOSE[e.act],
       lodgeId: lodge.id,
-      highlights: [lodge.bestUsedFor],
+      highlights: setting ? [setting] : [],
     };
   });
 
