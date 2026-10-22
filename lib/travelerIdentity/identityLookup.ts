@@ -19,13 +19,16 @@ const IDENTITIES: Record<TravelerArchetype, Identity> = {
   Students: { slug: "hungry-mind", title: "The Hungry Mind" },
 };
 
-// Combination overrides refine the identity when a specific primary+secondary
-// pairing has a stronger, more specific identity than the primary alone.
+const PRIVATE_WORLD: Identity = { slug: "private-world", title: "The Private World" };
+const SOVEREIGN_EYE: Identity = { slug: "sovereign-eye", title: "The Sovereign Eye" };
+
+// Combination overrides refine the identity when a specific pairing has a stronger, more specific identity than the
+// primary alone. They work in BOTH orders: a couple who is mainly adventurous and mainly romantic is the same traveler.
 const COMBO_OVERRIDES: Partial<Record<string, Identity>> = {
-  "Burned-Out Executives|Slow Travelers": IDENTITIES["Burned-Out Executives"],
-  "Slow Travelers|Burned-Out Executives": IDENTITIES["Burned-Out Executives"],
-  "Honeymooners|Luxury Adventurers": { slug: "private-world", title: "The Private World" },
-  "Luxury Adventurers|Nature Photographers": { slug: "sovereign-eye", title: "The Sovereign Eye" },
+  "Honeymooners|Luxury Adventurers": PRIVATE_WORLD,
+  "Luxury Adventurers|Honeymooners": PRIVATE_WORLD,
+  "Luxury Adventurers|Nature Photographers": SOVEREIGN_EYE,
+  "Nature Photographers|Luxury Adventurers": SOVEREIGN_EYE,
 };
 
 export function resolveIdentity(
