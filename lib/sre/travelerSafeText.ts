@@ -8,6 +8,7 @@
 // Decision (2026-10-25, option A): the lodge's generic role ("..., positioned as a recovery stop") is cut from the
 // description, and whole "X is the reference example for ..." sentences are never shown. The role of a stop for THIS
 // traveler and THIS itinerary position is written separately, not taken from the lodge's generic positioning.
+// Standing rule 3 (never promise wildlife sightings): sentences with guarantee wording are never shown.
 
 const INTERNAL = new RegExp(
   [
@@ -21,10 +22,18 @@ const INTERNAL = new RegExp(
 /** True when the text contains vocabulary that belongs to the platform's internals, not to a traveler's screen. */
 export const hasInternalWording = (text: string): boolean => INTERNAL.test(text);
 
+// Wording that promises an outcome (for example a sighting). Traveler text may hedge ("may", "often"), never guarantee.
+const PROMISE = /\bguarantee[ds]?\b|\b(?:sure|certain) to (?:see|spot|find)\b/i;
+
+/** True when the text promises or guarantees an outcome, which traveler-facing text must never do. */
+export const hasPromiseWording = (text: string): boolean => PROMISE.test(text);
+
 // Admin-voice patterns in lodge descriptions (see the 2026-10-25 data check).
 const REFERENCE_EXAMPLE = /\breference example for\b/i;
 const STARTS_WITH_ROLE = /^positioned as\b/i;
 const ROLE_CLAUSE = /,?\s+positioned as\b.*$/i;
+// A sentence whose job is to state the lodge's generic role in a journey ("the chapter built to front-load excitement").
+const GENERIC_ROLE = /\b(?:chapter|stop|stay|anchor) (?:built|designed|meant) to\b/i;
 
 /**
  * Cuts the lodge's generic role clause from one sentence: from ", positioned as" (or " positioned as") to the end,
@@ -61,7 +70,8 @@ export function settingLine(ecosystem: unknown): string | null {
 /**
  * The first sentence of the lodge's own description that is free of internal wording, with exactly one closing
  * period. Sentences saying "reference example for" or starting with "Positioned as" are skipped; a trailing
- * "positioned as ..." role clause is cut. Falls back to "{name} in {region}." when no sentence qualifies.
+ * "positioned as ..." role clause is cut; sentences that promise an outcome or state a generic role are skipped.
+ * Falls back to "{name} in {region}." when no sentence qualifies.
  */
 export function safeDescription(whyChosen: unknown, name: string, region: string): string {
   const text = typeof whyChosen === "string" ? whyChosen.replace(/\s+/g, " ").trim() : "";
@@ -70,7 +80,7 @@ export function safeDescription(whyChosen: unknown, name: string, region: string
     const original = raw.trim().replace(/[.!?]+$/, "").trim();
     if (REFERENCE_EXAMPLE.test(original) || STARTS_WITH_ROLE.test(original)) continue;
     const s = stripRoleClause(original);
-    if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s)) continue;
+    if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s) || PROMISE.test(s) || GENERIC_ROLE.test(s)) continue;
     return `${s}.`;
   }
   return `${name} in ${region}.`;

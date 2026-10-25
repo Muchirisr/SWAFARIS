@@ -1,7 +1,7 @@
 // scripts/traveler-safe-text-test.ts
 // Tests the traveler-safe text allowlist. Pure functions: no database, no network.
 //   npx tsx scripts/traveler-safe-text-test.ts
-import { hasInternalWording, safeDescription, settingLine, stripRoleClause } from "@/lib/sre/travelerSafeText";
+import { hasInternalWording, hasPromiseWording, safeDescription, settingLine, stripRoleClause } from "@/lib/sre/travelerSafeText";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -98,6 +98,38 @@ check(
 check(
   stripRoleClause("A calm camp, positioned as a gentle opener") === "A calm camp" && stripRoleClause("A calm camp with no role clause") === "A calm camp with no role clause",
   "stripRoleClause cuts a role clause and leaves other text alone"
+);
+
+console.log("--- promises and generic role sentences (2026-10-25)");
+check(
+  safeDescription("A family garden estate near the reserve, delivering a near-guaranteed rhino sighting. Quiet decks overlook the slow river bend below.", "Lodge", "Region") ===
+    "Quiet decks overlook the slow river bend below.",
+  "a sentence with 'near-guaranteed' is skipped; the next safe one is used"
+);
+check(
+  safeDescription("A family garden estate near the reserve, with guaranteed rhino sightings.", "Lodge", "Region") === "Lodge in Region.",
+  "a promise with nothing safe after it falls back"
+);
+check(
+  safeDescription("A tented camp beside the river, sure to see elephants every morning.", "Lodge", "Region") === "Lodge in Region.",
+  "'sure to see' is treated as a promise"
+);
+check(
+  safeDescription("It's the chapter built to front-load excitement early in a journey. Canvas tents sit beneath tall acacias near the gate.", "Lodge", "Region") ===
+    "Canvas tents sit beneath tall acacias near the gate.",
+  "a generic role sentence ('the chapter built to ...') is skipped"
+);
+check(
+  safeDescription("It's the stop designed to ease you into the journey gently.", "Lodge", "Region") === "Lodge in Region.",
+  "a generic role sentence with nothing after it falls back"
+);
+check(
+  hasPromiseWording("a near-guaranteed sighting") && hasPromiseWording("Guaranteed views") && hasPromiseWording("sure to see lions"),
+  "promise wording is detected"
+);
+check(
+  !hasPromiseWording("you may often see elephants near the river") && !hasPromiseWording("a quiet guard post by the gate"),
+  "hedged wording and look-alike words are not promises"
 );
 
 console.log("--- internal wording filter");
