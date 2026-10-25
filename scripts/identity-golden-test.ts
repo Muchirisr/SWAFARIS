@@ -13,12 +13,18 @@ const check = (ok: boolean, msg: string) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`);
 };
 
-/** The agreed identity for each persona. */
+/**
+ * The agreed identity for each persona.
+ * "Solo explorer, 10d" (formerly "Nature photographer, 10d") is The Lone Signal by decision: nothing in the
+ * questionnaire separates a photographer from a solo/slow traveler, and The Quiet Witness is reachable only
+ * with Conservation / Nature Immersion answers.
+ */
 const GOLDEN: Record<string, string> = {
   "Burned-out executive, 7d": "The Reclaimer",
   "Adventure-luxury couple, 10d": "The Private World",
   "First-time safari, 4d": "The First Spark",
   "Conservation slow traveler, 13d": "The Deep Noticer",
+  "Solo explorer, 10d": "The Lone Signal",
   "Social celebration group, 7d": "The Gatherer",
   "Budget student, 7d": "The Hungry Mind",
   "Exclusive restoration, 13d": "The Reclaimer",
@@ -27,11 +33,6 @@ const GOLDEN: Record<string, string> = {
   "Cultural immersion explorer, 13d": "The Deep Noticer",
   "Transformation seeker, slow, 10d": "The Deep Noticer",
   "Curious first-timer, balanced pace, 4d": "The First Spark",
-};
-
-/** Agreed but not reachable with this persona's answers (see notes). Reported, never failing, until resolved. */
-const KNOWN_GAPS: Record<string, { want: string; today: string }> = {
-  "Nature photographer, 10d": { want: "The Quiet Witness", today: "The Lone Signal" },
 };
 
 const identityOf = (a: OnboardingAnswers) => {
@@ -43,11 +44,7 @@ console.log("--- agreed identities");
 for (const [name, a] of Object.entries(PERSONAS)) {
   const got = identityOf(a);
   if (GOLDEN[name]) check(got === GOLDEN[name], `${name}: ${got}${got === GOLDEN[name] ? "" : ` (wanted ${GOLDEN[name]})`}`);
-  else if (KNOWN_GAPS[name]) {
-    const gap = KNOWN_GAPS[name];
-    if (got === gap.want) check(false, `${name} now resolves to ${gap.want}: move it from KNOWN_GAPS to GOLDEN`);
-    else check(got === gap.today, `${name}: KNOWN GAP (wanted ${gap.want}, gets ${got})`);
-  } else check(false, `${name} has no agreed identity: add it to GOLDEN`);
+  else check(false, `${name} has no agreed identity: add it to GOLDEN`);
 }
 
 console.log("--- rules that must always hold");

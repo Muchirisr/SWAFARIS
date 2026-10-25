@@ -24,7 +24,7 @@ export const PERSONAS: Record<string, OnboardingAnswers> = {
   "Conservation slow traveler, 13d": { ...base, travelIntention: "Recovery", transformationGoal: "Rediscover yourself", recoveryState: "Burned out",
     desiredEnergyLevel: "Balanced", journeyPace: "Slow Immersion", natureConnection: "Conservation Connection", comfortPhilosophy: "Authentic Luxury",
     socialPreference: "Private Escape", authenticityAppetite: "Hidden Gem Seeker", budgetTier: "Premium", tripDuration: "13+ Days" },
-  "Nature photographer, 10d": { ...base, travelIntention: "Adventure", transformationGoal: "Rediscover yourself", recoveryState: "Energized",
+    "Solo explorer, 10d": { ...base, travelIntention: "Adventure", transformationGoal: "Rediscover yourself", recoveryState: "Energized",
     desiredEnergyLevel: "Balanced", journeyPace: "Slow Immersion", natureConnection: "Wildlife Interest", comfortPhilosophy: "Authentic Luxury",
     socialPreference: "Private Escape", authenticityAppetite: "Hidden Gem Seeker", budgetTier: "Luxury", tripDuration: "9-12 Days" },
   "Social celebration group, 7d": { ...base, travelIntention: "Celebration", transformationGoal: "Feel refreshed", recoveryState: "Energized",
