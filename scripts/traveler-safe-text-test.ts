@@ -1,7 +1,7 @@
 // scripts/traveler-safe-text-test.ts
 // Tests the traveler-safe text allowlist. Pure functions: no database, no network.
 //   npx tsx scripts/traveler-safe-text-test.ts
-import { hasInternalWording, safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
+import { hasInternalWording, safeDescription, settingLine, stripRoleClause } from "@/lib/sre/travelerSafeText";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -52,6 +52,53 @@ check(
   "a name that starts with an ampersand is accepted"
 );
 check(safeDescription(undefined, "Lodge", "Region") === "Lodge in Region." && safeDescription("", "Lodge", "Region") === "Lodge in Region.", "missing text falls back");
+
+console.log("--- generic role clauses (2026-10-25)");
+check(
+  safeDescription("An elite, family-owned conservation sanctuary offering rare active wildlife experiences, positioned as an energizing mid-journey peak.", "Borana", "Laikipia") ===
+    "An elite, family-owned conservation sanctuary offering rare active wildlife experiences.",
+  "a trailing ', positioned as ...' clause is cut and the sentence still reads as complete"
+);
+check(
+  safeDescription("A quiet riverside camp with deep shaded decks positioned as a restful stop.", "Lodge", "Region") === "A quiet riverside camp with deep shaded decks.",
+  "a role clause without a comma is cut too"
+);
+check(
+  safeDescription("A quiet camp on the river bank, positioned as the Opening Immersion for a journey.", "Lodge", "Region") === "A quiet camp on the river bank.",
+  "internal role names inside the cut clause no longer disqualify the sentence"
+);
+check(
+  safeDescription("A calm lakeside camp offering quiet decks and wide skies and positioned as an opener.", "Lodge", "Region") === "A calm lakeside camp offering quiet decks and wide skies.",
+  "a dangling 'and' left by the cut is removed"
+);
+check(
+  safeDescription("Positioned as a bridge between two regions. A calm, shaded garden resort beside the lake.", "Lodge", "Region") === "A calm, shaded garden resort beside the lake.",
+  "a sentence that starts with 'Positioned as' is skipped; the next safe one is used"
+);
+check(
+  safeDescription("Positioned as a bridge between two regions.", "Lodge", "Region") === "Lodge in Region.",
+  "a sentence that starts with 'Positioned as' and has nothing after it falls back"
+);
+check(
+  safeDescription("A canvas tent camp positioned 2 km from the gate, an easy first stop.", "Lodge", "Region") === "A canvas tent camp positioned 2 km from the gate, an easy first stop.",
+  "'positioned' meaning a place is not a role clause and stays"
+);
+check(
+  safeDescription("Short camp, positioned as a lovely stop in the hills for everyone.", "Lodge", "Region") === "Lodge in Region.",
+  "if the cut leaves too little text the sentence is skipped, not patched"
+);
+check(
+  safeDescription("Kibo is the reference example for a soft landing. Canvas tents sit beneath tall acacias near the gate.", "Kibo", "Amboseli") === "Canvas tents sit beneath tall acacias near the gate.",
+  "a 'reference example for' sentence is skipped; the next safe one is used"
+);
+check(
+  safeDescription("Avian Court is the reference example for a clean, contemporary decompression stop along the corridor.", "Avian Court", "Naivasha") === "Avian Court in Naivasha.",
+  "a 'reference example for' sentence with no safe sentence after it falls back, even when it has no internal words"
+);
+check(
+  stripRoleClause("A calm camp, positioned as a gentle opener") === "A calm camp" && stripRoleClause("A calm camp with no role clause") === "A calm camp with no role clause",
+  "stripRoleClause cuts a role clause and leaves other text alone"
+);
 
 console.log("--- internal wording filter");
 check(hasInternalWording("the highest relaxation score") && hasInternalWording("a top-tier camp") && hasInternalWording("UHNW individuals"), "internal words are detected");

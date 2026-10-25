@@ -5,6 +5,9 @@
 // never shown as they are. Allowed here: the lodge's setting (ecosystem) and ONE description sentence that
 // passes the internal-wording filter.
 // Standing rule (2026-10-17): traveler-facing text comes only from the validated AI narrative or from this allowlist.
+// Decision (2026-10-25, option A): the lodge's generic role ("..., positioned as a recovery stop") is cut from the
+// description, and whole "X is the reference example for ..." sentences are never shown. The role of a stop for THIS
+// traveler and THIS itinerary position is written separately, not taken from the lodge's generic positioning.
 
 const INTERNAL = new RegExp(
   [
@@ -17,6 +20,25 @@ const INTERNAL = new RegExp(
 
 /** True when the text contains vocabulary that belongs to the platform's internals, not to a traveler's screen. */
 export const hasInternalWording = (text: string): boolean => INTERNAL.test(text);
+
+// Admin-voice patterns in lodge descriptions (see the 2026-10-25 data check).
+const REFERENCE_EXAMPLE = /\breference example for\b/i;
+const STARTS_WITH_ROLE = /^positioned as\b/i;
+const ROLE_CLAUSE = /,?\s+positioned as\b.*$/i;
+
+/**
+ * Cuts the lodge's generic role clause from one sentence: from ", positioned as" (or " positioned as") to the end,
+ * then tidies a dangling comma, dash or conjunction. "positioned 2 km from the gate" is not a role clause and stays.
+ * The input is one sentence without its closing punctuation; the result has none either.
+ */
+export function stripRoleClause(sentence: string): string {
+  return sentence
+    .replace(ROLE_CLAUSE, "")
+    .replace(/[\s,;:\u2014\u2013-]+$/, "")
+    .replace(/\s+(and|or|but|with|while)$/i, "")
+    .replace(/[\s,;:\u2014\u2013-]+$/, "")
+    .trim();
+}
 
 /** "Semi-arid wilderness / Acacia scrubland" -> "Semi-arid wilderness · Acacia scrubland". Null when nothing usable remains. */
 export function settingLine(ecosystem: unknown): string | null {
@@ -38,13 +60,16 @@ export function settingLine(ecosystem: unknown): string | null {
 
 /**
  * The first sentence of the lodge's own description that is free of internal wording, with exactly one closing
- * period. Falls back to "{name} in {region}." when no sentence qualifies.
+ * period. Sentences saying "reference example for" or starting with "Positioned as" are skipped; a trailing
+ * "positioned as ..." role clause is cut. Falls back to "{name} in {region}." when no sentence qualifies.
  */
 export function safeDescription(whyChosen: unknown, name: string, region: string): string {
   const text = typeof whyChosen === "string" ? whyChosen.replace(/\s+/g, " ").trim() : "";
   const sentences = text.match(/[^.!?]+[.!?]*/g) ?? [];
   for (const raw of sentences) {
-    const s = raw.trim().replace(/[.!?]+$/, "").trim();
+    const original = raw.trim().replace(/[.!?]+$/, "").trim();
+    if (REFERENCE_EXAMPLE.test(original) || STARTS_WITH_ROLE.test(original)) continue;
+    const s = stripRoleClause(original);
     if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s)) continue;
     return `${s}.`;
   }
