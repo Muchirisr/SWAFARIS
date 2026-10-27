@@ -15,7 +15,10 @@ import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
 import { rankJourneyRoutes, sequenceJourney } from "@/lib/jse/sequenceJourney";
 import { enrichWithNarrative } from "@/lib/narrative/enrichBlueprint";
+import { loadLodgeFacts } from "@/lib/narrative/loadLodgeFacts";
+import type { LodgeFacts } from "@/lib/narrative/types";
 import { safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
+import { intrigueLine } from "@/lib/sre/intrigueLine";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
@@ -73,6 +76,15 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
   const sequence = route ? route.sequence : sequenceJourney(profile, scores, lodges);
   const compass = buildCompass(profile);
 
+  // The lodge's own memory and feel text, for the opening line of each card in the template path. One extra query for
+  // the stops only; it never chooses lodges. If it fails, cards keep the plain allowlisted description.
+  let factsMap = new Map<string, LodgeFacts>();
+  try {
+    factsMap = await loadLodgeFacts(sequence.entries.map((e) => e.lodgeId));
+  } catch {
+    factsMap = new Map<string, LodgeFacts>();
+  }
+
   const architecture: JourneyArchitectureStage[] = sequence.entries.map((e) => ({
     act: e.act,
     title: ACT_TITLES[e.act],
@@ -80,18 +92,21 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     lodgeId: e.lodgeId,
   }));
 
-  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts:
-  // knowledge-base fields such as bestUsedFor are written for administrators and are never shown as they are.
+  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts and from
+  // lib/sre/intrigueLine.ts (which filters the lodge's memory and feel text the same way): knowledge-base fields such as
+  // bestUsedFor are written for administrators and are never shown as they are.
   const experienceCards: ExperienceCard[] = sequence.entries.map((e) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const score = scoreMap.get(e.lodgeId)!;
+    const facts = factsMap.get(e.lodgeId);
+    const description = safeDescription(lodge.whyChosen, lodge.name, lodge.region);
     return {
       lodgeId: lodge.id,
       name: lodge.name,
       region: lodge.region,
       journeyRole: lodge.experienceDNA.journeyRole,
       tags: lodge.experienceDNA.emotionalTone.slice(0, 3),
-      emotionalDescription: safeDescription(lodge.whyChosen, lodge.name, lodge.region),
+      emotionalDescription: intrigueLine({ memory: facts?.memory, feel: facts?.feel }, description, lodge.name, lodge.region),
       whySelected: score.strengths,
       tier: score.tier,
     };

@@ -68,14 +68,14 @@ export function settingLine(ecosystem: unknown): string | null {
 }
 
 /**
- * The first sentence of the lodge's own description that is free of internal wording, with exactly one closing
- * period. Sentences saying "reference example for" or starting with "Positioned as" are skipped; a trailing
- * "positioned as ..." role clause is cut; sentences that promise an outcome or state a generic role are skipped.
- * Falls back to "{name} in {region}." when no sentence qualifies.
+ * The first sentence of a lodge text that is safe for a traveler's screen, with exactly one closing period, or null
+ * when no sentence qualifies. Sentences saying "reference example for" or starting with "Positioned as" are skipped;
+ * a trailing "positioned as ..." role clause is cut; sentences with internal wording, promises or a generic role
+ * statement are skipped.
  */
-export function safeDescription(whyChosen: unknown, name: string, region: string): string {
-  const text = typeof whyChosen === "string" ? whyChosen.replace(/\s+/g, " ").trim() : "";
-  const sentences = text.match(/[^.!?]+[.!?]*/g) ?? [];
+export function firstSafeSentence(text: unknown): string | null {
+  const t = typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
+  const sentences = t.match(/[^.!?]+[.!?]*/g) ?? [];
   for (const raw of sentences) {
     const original = raw.trim().replace(/[.!?]+$/, "").trim();
     if (REFERENCE_EXAMPLE.test(original) || STARTS_WITH_ROLE.test(original)) continue;
@@ -83,5 +83,10 @@ export function safeDescription(whyChosen: unknown, name: string, region: string
     if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s) || PROMISE.test(s) || GENERIC_ROLE.test(s)) continue;
     return `${s}.`;
   }
-  return `${name} in ${region}.`;
+  return null;
+}
+
+/** The first safe sentence of the lodge's own description, or "{name} in {region}." when no sentence qualifies. */
+export function safeDescription(whyChosen: unknown, name: string, region: string): string {
+  return firstSafeSentence(whyChosen) ?? `${name} in ${region}.`;
 }
