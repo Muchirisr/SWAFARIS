@@ -9,6 +9,8 @@
 // description, and whole "X is the reference example for ..." sentences are never shown. The role of a stop for THIS
 // traveler and THIS itinerary position is written separately, not taken from the lodge's generic positioning.
 // Standing rule 3 (never promise wildlife sightings): sentences with guarantee wording are never shown.
+// Decision (2026-10-28, option A): trailing audience/role clauses (", making it ...", ", ideal for ...") are cut and
+// sentences about itinerary role ("entry point", "anchor", "finale", ...) are skipped.
 
 const INTERNAL = new RegExp(
   [
@@ -32,17 +34,23 @@ export const hasPromiseWording = (text: string): boolean => PROMISE.test(text);
 const REFERENCE_EXAMPLE = /\breference example for\b/i;
 const STARTS_WITH_ROLE = /^positioned as\b/i;
 const ROLE_CLAUSE = /,?\s+positioned as\b.*$/i;
+// A trailing clause about who the lodge is for or what role it plays (", making it an efficient entry point ...").
+const AUDIENCE_CLAUSE = /,\s+(?:making it|serving as|ideal for|perfect for|designed for)\b.*$/i;
 // A sentence whose job is to state the lodge's generic role in a journey ("the chapter built to front-load excitement").
 const GENERIC_ROLE = /\b(?:chapter|stop|stay|anchor) (?:built|designed|meant) to\b/i;
+// Itinerary-role vocabulary: a sentence containing it describes the lodge's job in a route, not the lodge.
+const ITINERARY_ROLE = /\b(?:entry point|landing pad|anchor|finale|itinerary|breakpoint|transit)\b/i;
 
 /**
  * Cuts the lodge's generic role clause from one sentence: from ", positioned as" (or " positioned as") to the end,
- * then tidies a dangling comma, dash or conjunction. "positioned 2 km from the gate" is not a role clause and stays.
+ * and a trailing audience clause (", making it ...", ", ideal for ..."), then tidies a dangling comma, dash or
+ * conjunction. "positioned 2 km from the gate" is not a role clause and stays.
  * The input is one sentence without its closing punctuation; the result has none either.
  */
 export function stripRoleClause(sentence: string): string {
   return sentence
     .replace(ROLE_CLAUSE, "")
+    .replace(AUDIENCE_CLAUSE, "")
     .replace(/[\s,;:\u2014\u2013-]+$/, "")
     .replace(/\s+(and|or|but|with|while)$/i, "")
     .replace(/[\s,;:\u2014\u2013-]+$/, "")
@@ -70,8 +78,8 @@ export function settingLine(ecosystem: unknown): string | null {
 /**
  * The first sentence of a lodge text that is safe for a traveler's screen, with exactly one closing period, or null
  * when no sentence qualifies. Sentences saying "reference example for" or starting with "Positioned as" are skipped;
- * a trailing "positioned as ..." role clause is cut; sentences with internal wording, promises or a generic role
- * statement are skipped.
+ * a trailing "positioned as ..." role clause or audience clause is cut; sentences with internal wording, promises,
+ * a generic role statement or itinerary-role vocabulary are skipped.
  */
 export function firstSafeSentence(text: unknown): string | null {
   const t = typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
@@ -80,7 +88,7 @@ export function firstSafeSentence(text: unknown): string | null {
     const original = raw.trim().replace(/[.!?]+$/, "").trim();
     if (REFERENCE_EXAMPLE.test(original) || STARTS_WITH_ROLE.test(original)) continue;
     const s = stripRoleClause(original);
-    if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s) || PROMISE.test(s) || GENERIC_ROLE.test(s)) continue;
+    if (s.length < 25 || /^[a-z]/.test(s) || INTERNAL.test(s) || PROMISE.test(s) || GENERIC_ROLE.test(s) || ITINERARY_ROLE.test(s)) continue;
     return `${s}.`;
   }
   return null;
