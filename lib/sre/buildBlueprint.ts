@@ -19,16 +19,10 @@ import { loadLodgeFacts } from "@/lib/narrative/loadLodgeFacts";
 import type { LodgeFacts } from "@/lib/narrative/types";
 import { safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
 import { intrigueLine } from "@/lib/sre/intrigueLine";
+import { roleSentence } from "@/lib/sre/roleSentence";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
-};
-const ACT_PURPOSE: Record<JourneyAct, string> = {
-  arrival: "Creating comfort and psychological safety as your journey begins.",
-  immersion: "Discovering Kenya's landscapes and rhythms.",
-  climax: "The moment your journey reaches its emotional height.",
-  reflection: "Space to process and restore before the journey closes.",
-  farewell: "Creating the memory that will stay with you.",
 };
 
 function bucket(value: number, [low, mid, high]: [string, string, string]): string {
@@ -85,16 +79,25 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     factsMap = new Map<string, LodgeFacts>();
   }
 
-  const architecture: JourneyArchitectureStage[] = sequence.entries.map((e) => ({
+  // What each stop does at this point of this journey (lib/sre/roleSentence.ts). The JSE only places a Nairobi lodge as
+  // the first stop (the one-night gateway), so a first stop whose region says Nairobi is treated as the gateway night.
+  const count = sequence.entries.length;
+  const firstLodge = count > 0 ? lodgeMap.get(sequence.entries[0].lodgeId) : undefined;
+  const gatewayNight = !!firstLodge && /nairobi/i.test(firstLodge.region);
+  const purposeAt = (index: number, act: JourneyAct) =>
+    roleSentence({ index, count, act, gatewayNight, adventure: compass.adventure, restoration: compass.restoration });
+
+  const architecture: JourneyArchitectureStage[] = sequence.entries.map((e, i) => ({
     act: e.act,
     title: ACT_TITLES[e.act],
-    purpose: ACT_PURPOSE[e.act],
+    purpose: purposeAt(i, e.act),
     lodgeId: e.lodgeId,
   }));
 
-  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts and from
-  // lib/sre/intrigueLine.ts (which filters the lodge's memory and feel text the same way): knowledge-base fields such as
-  // bestUsedFor are written for administrators and are never shown as they are.
+  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts, from
+  // lib/sre/intrigueLine.ts (which filters the lodge's memory and feel text the same way) and from
+  // lib/sre/roleSentence.ts: knowledge-base fields such as bestUsedFor are written for administrators and are never
+  // shown as they are.
   const experienceCards: ExperienceCard[] = sequence.entries.map((e) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const score = scoreMap.get(e.lodgeId)!;
@@ -112,14 +115,14 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     };
   });
 
-  const timeline: JourneyChapter[] = sequence.entries.map((e) => {
+  const timeline: JourneyChapter[] = sequence.entries.map((e, i) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const setting = settingLine(lodge.ecosystem);
     return {
       dayRange: e.dayRange,
       title: ACT_TITLES[e.act],
       region: lodge.region,
-      purpose: ACT_PURPOSE[e.act],
+      purpose: purposeAt(i, e.act),
       lodgeId: lodge.id,
       highlights: setting ? [setting] : [],
     };
