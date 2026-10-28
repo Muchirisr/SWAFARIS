@@ -98,7 +98,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
   // lib/sre/intrigueLine.ts (which filters the lodge's memory and feel text the same way) and from
   // lib/sre/roleSentence.ts: knowledge-base fields such as bestUsedFor are written for administrators and are never
   // shown as they are.
-  const experienceCards: ExperienceCard[] = sequence.entries.map((e) => {
+  const experienceCards: ExperienceCard[] = sequence.entries.map((e, i) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const score = scoreMap.get(e.lodgeId)!;
     const facts = factsMap.get(e.lodgeId);
@@ -109,7 +109,7 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
       region: lodge.region,
       journeyRole: lodge.experienceDNA.journeyRole,
       tags: lodge.experienceDNA.emotionalTone.slice(0, 3),
-      emotionalDescription: intrigueLine({ memory: facts?.memory, feel: facts?.feel }, description, lodge.name, lodge.region),
+      emotionalDescription: intrigueLine({ memory: facts?.memory, feel: facts?.feel }, description, lodge.name, lodge.region, i),
       whySelected: score.strengths,
       tier: score.tier,
     };
