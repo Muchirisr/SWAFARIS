@@ -1,4 +1,5 @@
 // components/journey/shared/JourneyTimeline.tsx
+// components/journey/shared/JourneyTimeline.tsx
 import Image from "next/image";
 import { getLodgeImagePath } from "@/lib/utils/images";
 import type { JourneyChapter } from "@/types/journey";
@@ -25,7 +26,7 @@ export function JourneyTimeline({ chapters }: { chapters: JourneyChapter[] }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/10 to-transparent" />
               <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">
-                <p className="text-sm font-medium text-amber-300">{chapter.dayRange}</p>
+                <p className="text-sm font-medium text-gold">{chapter.dayRange}</p>
                 <h3 className="mt-1 font-display text-2xl text-neutral-50 md:text-3xl">{chapter.title}</h3>
                 <p className="mt-2 max-w-xl text-neutral-300">{chapter.purpose}</p>
                 {chapter.highlights.length > 0 && (

@@ -31,7 +31,7 @@ export function JourneySummaryCta({ summary }: { summary: JourneyBlueprint["summ
         <p className="mt-6 text-neutral-300">{summary.philosophy}</p>
         <Link
           href="/inquiry"
-          className="mt-10 inline-block rounded-full bg-amber-400 px-8 py-4 font-medium text-neutral-950 transition-colors hover:bg-amber-300"
+          className="gold-btn mt-10 inline-block rounded-full px-8 py-4 font-medium"
         >
           Inquire About This Journey
         </Link>

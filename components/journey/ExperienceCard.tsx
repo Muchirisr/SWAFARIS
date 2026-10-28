@@ -31,7 +31,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent" />
         <div className="absolute bottom-4 left-6 right-6">
-          <p className="text-xs uppercase tracking-widest text-amber-300 mb-1">{TIER_LABEL[card.tier]}</p>
+          <p className="text-xs uppercase tracking-widest text-gold mb-1">{TIER_LABEL[card.tier]}</p>
           <h3 className="font-display text-2xl text-white font-medium">{card.name}</h3>
         </div>
       </div>
