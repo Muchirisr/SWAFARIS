@@ -22,7 +22,6 @@ export default function RevealPage() {
 
   return (
     <main className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden py-16">
-      {/* Generic blurred backdrop — unchanged, present through every stage */}
       <div className="absolute inset-0">
         <Image src={getHeroImagePath()} alt="" fill sizes="100vw" className="object-cover opacity-20 blur-sm scale-105" />
         <div className="absolute inset-0 bg-neutral-950/85" />
@@ -33,7 +32,7 @@ export default function RevealPage() {
           initial={{ width: 0 }}
           animate={{ width: 64 }}
           transition={{ duration: 1.4, ease: "easeInOut" }}
-          className="h-[1px] bg-amber-400 mx-auto mb-10"
+          className="h-[1px] bg-gold mx-auto mb-10"
         />
 
         <AnimatePresence mode="wait">
@@ -75,9 +74,9 @@ export default function RevealPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 1.2, ease: "easeOut" }}
                 >
-                  <p className="text-amber-400 uppercase tracking-[0.4em] text-xs md:text-sm mb-6">Your Travel Identity</p>
-                  <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-medium text-white mb-10">{data.identityTitle}</h1>
-                  <Link href="/blueprint" className="inline-block px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors">
+                  <p className="text-gold uppercase tracking-[0.4em] text-xs md:text-sm mb-6">Your Travel Identity</p>
+                  <h1 className="gold-text font-display text-4xl sm:text-5xl md:text-6xl font-medium mb-10">{data.identityTitle}</h1>
+                  <Link href="/blueprint" className="gold-btn inline-block rounded-full px-8 py-4 font-medium">
                     Reveal Your Journey
                   </Link>
                 </motion.div>

@@ -34,10 +34,10 @@ export default function InquiryPage() {
 
   if (status === "success") {
     return (
-      <main className="bg-neutral-950 min-h-screen min-h-[100dvh] flex items-center">
+      <main className="wash min-h-screen min-h-[100dvh] flex items-center">
         <Section>
           <Container maxWidth="max-w-xl" className="text-center">
-            <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6">Request Received</p>
+            <p className="text-gold uppercase tracking-[0.3em] text-sm mb-6">Request Received</p>
             <h1 className="text-3xl md:text-4xl font-semibold mb-4">We'll be in touch shortly.</h1>
             <p className="text-neutral-400">
               A member of the Swafaris team will reach out to {email} to finalize your itinerary.
@@ -49,10 +49,10 @@ export default function InquiryPage() {
   }
 
   return (
-    <main className="bg-neutral-950 min-h-screen min-h-[100dvh] flex items-center">
+    <main className="wash min-h-screen min-h-[100dvh] flex items-center">
       <Section>
         <Container maxWidth="max-w-xl">
-          <p className="text-amber-400 uppercase tracking-[0.3em] text-sm mb-6 text-center">Begin Planning</p>
+          <p className="text-gold uppercase tracking-[0.3em] text-sm mb-6 text-center">Begin Planning</p>
           <h1 className="text-3xl md:text-4xl font-semibold mb-10 text-center">
             Your journey is ready. Let&apos;s make it real.
           </h1>
@@ -64,7 +64,7 @@ export default function InquiryPage() {
               placeholder="Full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
+              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-gold"
             />
             <input
               type="email"
@@ -72,27 +72,27 @@ export default function InquiryPage() {
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
+              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-gold"
             />
             <input
               type="tel"
               placeholder="Phone (optional)"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
+              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-gold"
             />
             <textarea
               placeholder="Anything you'd like us to know? (optional)"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
-              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-amber-400 resize-none"
+              className="px-5 py-3 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-gold resize-none"
             />
 
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors disabled:opacity-50"
+              className="gold-btn rounded-full px-8 py-4 font-medium disabled:opacity-50"
             >
               {status === "submitting" ? "Sending..." : "Request Full Itinerary"}
             </button>
