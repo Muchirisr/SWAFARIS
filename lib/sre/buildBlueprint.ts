@@ -20,6 +20,7 @@ import type { LodgeFacts } from "@/lib/narrative/types";
 import { safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
 import { intrigueLine } from "@/lib/sre/intrigueLine";
 import { roleSentence } from "@/lib/sre/roleSentence";
+import { journeyPhilosophyText, whyThisFitsText } from "@/lib/sre/journeyProse";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
@@ -41,14 +42,6 @@ export function buildCompass(profile: TravelerProfile): JourneyCompass {
     socialEnergy: bucket(d.socialPreference, ["Private Escape", "Balanced Connection", "Social Exploration"]),
     restoration: bucket(d.recoveryNeed, ["Constant Activity", "Balanced Renewal", "Deep Renewal"]),
   };
-}
-
-export function buildPhilosophy(identityTitle: string, compass: JourneyCompass): string {
-  return `Your journey begins with ${compass.journeyPace.toLowerCase()}, allowing space to arrive fully before the experience deepens. As ${identityTitle}, you're drawn toward ${compass.adventure.toLowerCase()}, guided by a ${compass.comfortPhilosophy.toLowerCase()} sensibility. The days ahead are shaped around ${compass.restoration.toLowerCase()}, so the journey gives back as much as it asks of you.`;
-}
-
-export function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): string {
-  return `Your responses suggest you are seeking more than a holiday. As ${identityTitle}, you value ${compass.socialEnergy.toLowerCase()} and a rhythm defined by ${compass.journeyPace.toLowerCase()}. Rather than moving quickly between destinations, this journey builds intentionally toward its peak before allowing time for ${compass.restoration.toLowerCase()}.`;
 }
 
 export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise<JourneyBlueprint> {
@@ -140,9 +133,9 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     identityTitle,
     identitySlug,
     journeyTheme: sequence.theme,
-    journeyPhilosophy: buildPhilosophy(identityTitle, compass),
+    journeyPhilosophy: journeyPhilosophyText(compass),
     compass,
-    whyThisFits: buildWhyThisFits(identityTitle, compass),
+    whyThisFits: whyThisFitsText(compass, regions, sequence.entries.length),
     architecture,
     experienceCards,
     timeline,

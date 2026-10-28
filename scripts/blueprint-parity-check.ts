@@ -1,5 +1,6 @@
 // scripts/blueprint-parity-check.ts
-// Default: proves the flag-off path is unchanged for all 13 personas (same lodges, same template text).
+// Default: proves the flag-off path is unchanged for all 13 personas (same lodges as sequenceJourney, same template text,
+// where the template text is the composition in lib/sre/journeyProse.ts).
 // With --narrative=<persona>: builds ONE real blueprint with the narrative settings from your environment
 // (real database, real provider) and prints what came out.
 //   npx tsx scripts/blueprint-parity-check.ts
@@ -7,7 +8,8 @@
 import "dotenv/config";
 import { prisma } from "@/lib/db/client";
 import { PERSONAS, assertScoredValues } from "./jse-personas";
-import { buildJourneyBlueprint, buildPhilosophy, buildWhyThisFits } from "@/lib/sre/buildBlueprint";
+import { buildJourneyBlueprint } from "@/lib/sre/buildBlueprint";
+import { journeyPhilosophyText, whyThisFitsText } from "@/lib/sre/journeyProse";
 import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreProfile } from "@/lib/stm/scoreProfile";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
@@ -41,8 +43,8 @@ async function parity(): Promise<boolean> {
     if (JSON.stringify(bp.timeline.map((c) => c.dayRange)) !== JSON.stringify(seq.entries.map((e) => e.dayRange))) problems.push("different day ranges");
     if (bp.narrativeSource !== "template") problems.push(`narrativeSource is ${String(bp.narrativeSource)}`);
     if (bp.travelerNote !== undefined) problems.push("a travelerNote appeared");
-    if (bp.journeyPhilosophy !== buildPhilosophy(bp.identityTitle, bp.compass)) problems.push("philosophy is not the template text");
-    if (bp.whyThisFits !== buildWhyThisFits(bp.identityTitle, bp.compass)) problems.push("whyThisFits is not the template text");
+    if (bp.journeyPhilosophy !== journeyPhilosophyText(bp.compass)) problems.push("philosophy is not the template text");
+    if (bp.whyThisFits !== whyThisFitsText(bp.compass, bp.summary.regions, bp.timeline.length)) problems.push("whyThisFits is not the template text");
 
     if (problems.length) failures++;
     console.log(`${problems.length ? "FAIL" : "PASS"}  ${name}: ${bp.timeline.length} stops${problems.length ? ` | ${problems.join("; ")}` : ""}`);
