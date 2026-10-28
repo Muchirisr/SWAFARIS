@@ -7,7 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useJourney } from "@/components/providers/JourneyProvider";
 import { sampleBlueprint } from "@/config/demo";
 import { Container } from "@/components/layout/Container";
-import { getHeroImagePath, getIdentityImagePath } from "@/lib/utils/images";
+import { getHeroImagePath } from "@/lib/utils/images";
+import { IdentityPortrait } from "@/components/journey/IdentityPortrait";
 
 export default function RevealPage() {
   const { blueprint } = useJourney();
@@ -23,7 +24,7 @@ export default function RevealPage() {
   return (
     <main className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden py-16">
       <div className="absolute inset-0">
-        <Image src={getHeroImagePath()} alt="" fill sizes="100vw" className="object-cover opacity-20 blur-sm scale-105" />
+        <IdentityPortrait slug={data.identitySlug} title={data.identityTitle} />
         <div className="absolute inset-0 bg-neutral-950/85" />
       </div>
 
@@ -89,7 +90,7 @@ export default function RevealPage() {
                 className="relative order-1 mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[28px] md:order-2"
               >
                 <Image
-                  src={getIdentityImagePath(data.identitySlug)}
+                  src={getHeroImagePath()}
                   alt={data.identityTitle}
                   fill
                   sizes="(min-width: 768px) 400px, 90vw"
