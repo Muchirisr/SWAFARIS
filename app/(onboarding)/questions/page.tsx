@@ -33,10 +33,10 @@ export default function QuestionsPage() {
   }
 
   return (
-    <main className="min-h-screen min-h-[100dvh] bg-neutral-950 flex flex-col">
+    <main className="min-h-screen min-h-[100dvh] wash flex flex-col">
       <div className="w-full h-1 bg-neutral-900">
         <div
-          className="h-1 bg-amber-400 transition-all duration-500"
+          className="h-1 bg-gold transition-all duration-500"
           style={{ width: `${((index + 1) / onboardingQuestions.length) * 100}%` }}
         />
       </div>
@@ -67,9 +67,9 @@ export default function QuestionsPage() {
                 value={freeText}
                 onChange={(e) => setFreeText(e.target.value)}
                 placeholder="Optional — share anything that matters to your journey."
-                className="w-full min-h-[140px] rounded-2xl border border-neutral-800 bg-neutral-900 p-4 text-neutral-100 placeholder:text-neutral-600 focus:border-amber-400 focus:outline-none"
+                className="w-full min-h-[140px] rounded-2xl border border-neutral-800 bg-neutral-900 p-4 text-neutral-100 placeholder:text-neutral-600 focus:border-gold focus:outline-none"
               />
-              <button onClick={submitFreeText} className="px-8 py-4 rounded-full bg-amber-400 text-neutral-950 font-medium hover:bg-amber-300 transition-colors">
+              <button onClick={submitFreeText} className="gold-btn rounded-full px-8 py-4 font-medium">
                 Continue
               </button>
             </div>

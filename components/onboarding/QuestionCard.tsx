@@ -11,7 +11,7 @@ export function QuestionCard({
       onClick={onSelect}
       className={`w-full text-left px-6 py-4 rounded-2xl border transition-colors duration-300 ${
         selected
-          ? "border-amber-400 bg-amber-400/10 text-amber-300"
+          ? "border-gold bg-gold/10 text-gold"
           : "border-neutral-800 bg-neutral-900 hover:border-neutral-600"
       }`}
     >

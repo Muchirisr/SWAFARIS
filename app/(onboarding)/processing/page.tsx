@@ -37,7 +37,7 @@ export default function ProcessingPage() {
   }, [stage, blueprintReady, router]);
 
   return (
-    <main className="min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center">
+    <main className="min-h-screen min-h-[100dvh] wash flex items-center justify-center">
       <Container className="text-center">
         <p key={stage} className="text-xl md:text-2xl text-neutral-200 font-light animate-pulse">
           {STAGES[stage]}
