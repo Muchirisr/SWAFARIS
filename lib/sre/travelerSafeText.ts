@@ -12,7 +12,7 @@
 
 const INTERNAL = new RegExp(
   [
-    "scores?", "database", "system", "tiers?", "ontology", "archetypes?", "personas?", "swafaris",
+    "scores?", "database", "system", "(?<!multi-)tiers?", "ontology", "archetypes?", "personas?", "swafaris",
     "transformation goal", "uhnw", "requires_verification", "price[- ]guide", "midpoint",
     "opening immersion", "adventure peak", "safari climax", "mid-journey transition", "grand finale", "recovery reset",
   ].map((w) => `\\b${w}\\b`).join("|"),

@@ -135,6 +135,7 @@ check(
 console.log("--- internal wording filter");
 check(hasInternalWording("the highest relaxation score") && hasInternalWording("a top-tier camp") && hasInternalWording("UHNW individuals"), "internal words are detected");
 check(!hasInternalWording("a quiet ecosystem of acacia and birdlife"), "ordinary words are not");
+check(!hasInternalWording("a multi-tier cascading infinity pool") && hasInternalWording("a top-tier camp"), "multi-tier (a pool) is not internal wording; top-tier still is");
 
 console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

@@ -36,6 +36,7 @@ check(frameMemory("Watching a herd of elephants, a sighting that is guaranteed o
 check(frameMemory("Watching the Opening Immersion unfold across the plains at dawn.") === null, "internal wording is rejected");
 check(frameMemory("Watching " + "the plains turn gold ".repeat(30)) === null, "an over-long line is not used");
 check(frameMemory(undefined) === null && frameMemory("") === null && frameMemory(42) === null, "missing and non-text input give null");
+check(frameMemory("Watching monkeys leap through the baobab canopy from the edge of the multi-tier cascading infinity pool.") === "Imagine watching monkeys leap through the baobab canopy from the edge of the multi-tier cascading infinity pool.", "multi-tier in a memory line is not rejected");
 
 console.log("--- first safe sentence");
 check(firstSafeSentence("A calm lodge of shaded gardens beneath tall acacias") === "A calm lodge of shaded gardens beneath tall acacias.", "one period is added");
