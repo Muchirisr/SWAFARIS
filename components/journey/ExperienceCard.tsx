@@ -37,7 +37,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       </div>
 
       <div className="p-6">
-        <p className="text-sm text-neutral-500 mb-4">{card.region} · {card.journeyRole}</p>
+        <p className="text-sm text-neutral-500 mb-4">{card.region}</p>
         <div className="flex flex-wrap gap-2 mb-4">
           {card.tags.map((tag) => (
             <span key={tag} className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-neutral-400">{tag}</span>
