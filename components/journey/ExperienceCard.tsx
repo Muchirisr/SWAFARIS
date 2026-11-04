@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/journey/shared/SafeImage";
 import { motion } from "framer-motion";
 import type { ExperienceCard as ExperienceCardType } from "@/types/journey";
 import { getLodgeImagePath } from "@/lib/utils/images";
@@ -22,7 +22,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       className="rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 group"
     >
       <div className="relative h-56 w-full overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900">
-        <Image
+        <SafeImage
           src={getLodgeImagePath(card.lodgeId)}
           alt={card.name}
           fill

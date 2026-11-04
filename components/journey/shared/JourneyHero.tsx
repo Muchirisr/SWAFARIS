@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "./SafeImage";
 import { getLodgeImagePath } from "@/lib/utils/images";
 
 export function JourneyHero({
@@ -12,7 +12,7 @@ export function JourneyHero({
 }) {
   return (
     <div className="relative min-h-[560px] w-full overflow-hidden bg-neutral-950 md:min-h-[92vh]">
-      <Image
+      <SafeImage
         src={getLodgeImagePath(heroLodgeId)}
         alt=""
         fill
