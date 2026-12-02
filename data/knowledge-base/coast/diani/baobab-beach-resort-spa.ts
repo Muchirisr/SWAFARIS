@@ -18,7 +18,7 @@ export const baobabBeachResortSpa = {
   // Confirmed clean, no upgrade/downgrade.
   rawMarketTier: "Mid",
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range",
+  budgetTier: "Mid-range",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Salt Lick Safari Lodge", "Angama Mara", "Ol Tukai Lodge", "Tortilis Camp"],

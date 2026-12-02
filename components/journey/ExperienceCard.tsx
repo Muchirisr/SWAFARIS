@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/journey/shared/SafeImage";
 import { motion } from "framer-motion";
 import type { ExperienceCard as ExperienceCardType } from "@/types/journey";
 import { getLodgeImagePath } from "@/lib/utils/images";
@@ -22,7 +22,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       className="rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 group"
     >
       <div className="relative h-56 w-full overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900">
-        <Image
+        <SafeImage
           src={getLodgeImagePath(card.lodgeId)}
           alt={card.name}
           fill
@@ -31,13 +31,13 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent" />
         <div className="absolute bottom-4 left-6 right-6">
-          <p className="text-xs uppercase tracking-widest text-amber-300 mb-1">{TIER_LABEL[card.tier]}</p>
+          <p className="text-xs uppercase tracking-widest text-gold mb-1">{TIER_LABEL[card.tier]}</p>
           <h3 className="font-display text-2xl text-white font-medium">{card.name}</h3>
         </div>
       </div>
 
       <div className="p-6">
-        <p className="text-sm text-neutral-500 mb-4">{card.region} · {card.journeyRole}</p>
+        <p className="text-sm text-neutral-500 mb-4">{card.region}</p>
         <div className="flex flex-wrap gap-2 mb-4">
           {card.tags.map((tag) => (
             <span key={tag} className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-neutral-400">{tag}</span>

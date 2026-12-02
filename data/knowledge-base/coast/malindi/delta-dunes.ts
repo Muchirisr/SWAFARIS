@@ -18,7 +18,7 @@ export const deltaDunes = {
   // $1,200-2,200, midpoint $1,700, landing in Ultra-Luxury ($1,200+).
   rawMarketTier: "Premium",
   swafarisExperienceTier: "Tier 3",
-  budgetTier: "Ultra-Luxury",
+  budgetTier: "Ultra Luxury",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Kipalo Hills", "Shela Villa", "Peponi Hotel", "Manda Bay"],

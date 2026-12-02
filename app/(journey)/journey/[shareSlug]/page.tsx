@@ -32,7 +32,7 @@ export default async function SharedJourneyPage({ params }: PageProps) {
   const heroLodgeId = blueprint.timeline[0]?.lodgeId ?? blueprint.experienceCards[0]?.lodgeId;
 
   return (
-    <main className="bg-neutral-950">
+    <main className="wash">
       <JourneyHero
         identityTitle={blueprint.identityTitle}
         journeyTheme={blueprint.journeyTheme}

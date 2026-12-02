@@ -16,7 +16,7 @@ export const sawelaCapellaLodge = {
   priceRangeMaxUsd: 450,
   rawMarketTier: "Premium", // as stated in source doc; superseded by price-guide midpoint override
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // corrected from source doc's "Premium" — $375 midpoint falls in $300–499 Mid-Range band
+  budgetTier: "Mid-range", // corrected from source doc's "Premium" — $375 midpoint falls in $300–499 Mid-Range band
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Maasai Mara National Reserve or Laikipia (ecosystem contrast pairing)",

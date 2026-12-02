@@ -16,7 +16,7 @@ export const severinSafariCamp = {
   priceRangeMaxUsd: 600,
   rawMarketTier: "Premium", // as stated in source doc; superseded by price-midpoint governance rule
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // CORRECTED: price midpoint ($475) falls in the Mid-Range band ($300–499), overriding self-reported Premium
+  budgetTier: "Mid-range", // CORRECTED: price midpoint ($475) falls in the Mid-Range band ($300–499), overriding self-reported Premium
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Amboseli National Park",

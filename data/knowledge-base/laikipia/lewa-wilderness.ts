@@ -16,7 +16,7 @@ export const lewaWilderness = {
   priceRangeMaxUsd: 2800,
   rawMarketTier: "Ultra-Luxury", // as stated in source doc
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CONFIRMED: price midpoint ($2,200) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed, self-reported tier accurate
+  budgetTier: "Ultra Luxury", // CONFIRMED: price midpoint ($2,200) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed, self-reported tier accurate
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Mara Nyika",

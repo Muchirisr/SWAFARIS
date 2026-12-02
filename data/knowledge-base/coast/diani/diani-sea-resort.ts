@@ -20,7 +20,7 @@ export const dianiSeaResort = {
   // matching the doc's own self-stated tier — no upgrade/downgrade applied.
   rawMarketTier: "Mid-range",
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range",
+  budgetTier: "Mid-range",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Voi Wildlife Lodge", "Severin Safari Camp", "Kibo Safari Camp", "Ol Tukai Lodge"],

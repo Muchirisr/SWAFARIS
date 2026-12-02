@@ -16,7 +16,7 @@ export const alamaCampMara = {
   priceRangeMaxUsd: 600,
   rawMarketTier: "Premium", // as stated in source doc, overridden below per price-guide rule
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // price-guide midpoint (~$475) governs, not doc's stated "Premium"
+  budgetTier: "Mid-range", // price-guide midpoint (~$475) governs, not doc's stated "Premium"
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Zebra Plains Mara Camp (opening predator-tracking leg before this Romantic Finale)",

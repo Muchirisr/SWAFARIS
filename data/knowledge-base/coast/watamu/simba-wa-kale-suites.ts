@@ -18,7 +18,7 @@ export const simbaWaKaleSuites = {
   // No override needed.
   rawMarketTier: "Mid",
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range",
+  budgetTier: "Mid-range",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Soroi Larsens Camp", "Mara Expedition Camp", "Sala's Camp", "Soroi Mara Bush Camp"],

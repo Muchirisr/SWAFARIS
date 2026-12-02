@@ -16,7 +16,7 @@ export const elephantBedroomCamp = {
   priceRangeMaxUsd: 1600,
   rawMarketTier: "Premium", // as stated in source doc; superseded by price-midpoint governance rule
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CORRECTED: price midpoint ($1,250) falls in the Ultra-Luxury band ($1,200+), overriding self-reported Premium — an upgrade, similar to Borana Lodge's case
+  budgetTier: "Ultra Luxury", // CORRECTED: price midpoint ($1,250) falls in the Ultra-Luxury band ($1,200+), overriding self-reported Premium — an upgrade, similar to Borana Lodge's case
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Mara Ngenche Safari Camp",

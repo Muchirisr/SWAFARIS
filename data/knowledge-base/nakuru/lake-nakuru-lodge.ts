@@ -16,7 +16,7 @@ export const lakeNakuruLodge = {
   priceRangeMaxUsd: 450,
   rawMarketTier: "Premium", // as stated in source doc; superseded by price-guide midpoint override
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range", // corrected from source doc's "Premium" — $350 midpoint falls in $300–499 band
+  budgetTier: "Mid-range", // corrected from source doc's "Premium" — $350 midpoint falls in $300–499 band
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "Ol Pejeta Conservancy or Laikipia Plateau (ecosystem contrast pairing)",

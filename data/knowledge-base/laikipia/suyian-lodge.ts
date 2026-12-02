@@ -16,7 +16,7 @@ export const suyianLodge = {
   priceRangeMaxUsd: 2500,
   rawMarketTier: "Ultra-Luxury", // as stated in source doc
   swafarisExperienceTier: "Tier 5",
-  budgetTier: "Ultra-Luxury", // CONFIRMED: price midpoint ($2,000) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed, fourth consecutive Laikipia lodge to confirm clean
+  budgetTier: "Ultra Luxury", // CONFIRMED: price midpoint ($2,000) falls firmly in the Ultra-Luxury band ($1,200+) — no correction needed, fourth consecutive Laikipia lodge to confirm clean
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: [
     "&Beyond Bateleur Camp",

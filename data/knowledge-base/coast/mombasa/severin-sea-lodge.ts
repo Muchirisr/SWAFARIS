@@ -18,7 +18,7 @@ export const severinSeaLodge = {
   // Mid-Range ($300-499) per the price guide. No override needed.
   rawMarketTier: "Mid",
   swafarisExperienceTier: "Tier 2",
-  budgetTier: "Mid-Range",
+  budgetTier: "Mid-range",
 
   experienceIdentity: "REQUIRES_VERIFICATION",
   pairsWellWith: ["Satao Camp", "Ashnil Aruba Camp", "Ol Tukai Lodge", "Tortilis Camp"],

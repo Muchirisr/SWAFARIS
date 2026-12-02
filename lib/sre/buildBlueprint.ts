@@ -13,17 +13,17 @@ import { scoreProfile } from "@/lib/stm/scoreProfile";
 import { resolveIdentity } from "@/lib/travelerIdentity/identityLookup";
 import { getAllLodges } from "@/lib/edf/lodgeQueries";
 import { scoreLodges } from "@/lib/sme/scoreLodges";
-import { sequenceJourney } from "@/lib/jse/sequenceJourney";
+import { rankJourneyRoutes, sequenceJourney } from "@/lib/jse/sequenceJourney";
+import { enrichWithNarrative } from "@/lib/narrative/enrichBlueprint";
+import { loadLodgeFacts } from "@/lib/narrative/loadLodgeFacts";
+import type { LodgeFacts } from "@/lib/narrative/types";
+import { safeDescription, settingLine } from "@/lib/sre/travelerSafeText";
+import { intrigueLine } from "@/lib/sre/intrigueLine";
+import { roleSentence } from "@/lib/sre/roleSentence";
+import { journeyPhilosophyText, whyThisFitsText } from "@/lib/sre/journeyProse";
 
 export const ACT_TITLES: Record<JourneyAct, string> = {
   arrival: "Arrival", immersion: "Immersion", climax: "Safari Peak", reflection: "Reflection", farewell: "Farewell",
-};
-const ACT_PURPOSE: Record<JourneyAct, string> = {
-  arrival: "Creating comfort and psychological safety as your journey begins.",
-  immersion: "Discovering Kenya's landscapes and rhythms.",
-  climax: "The moment your journey reaches its emotional height.",
-  reflection: "Space to process and restore before the journey closes.",
-  farewell: "Creating the memory that will stay with you.",
 };
 
 function bucket(value: number, [low, mid, high]: [string, string, string]): string {
@@ -32,7 +32,7 @@ function bucket(value: number, [low, mid, high]: [string, string, string]): stri
   return high;
 }
 
-function buildCompass(profile: TravelerProfile): JourneyCompass {
+export function buildCompass(profile: TravelerProfile): JourneyCompass {
   const d = profile.dimensions;
   const adventureRaw = (d.travelIntention + d.energyLevel + d.natureConnection) / 3;
   return {
@@ -42,14 +42,6 @@ function buildCompass(profile: TravelerProfile): JourneyCompass {
     socialEnergy: bucket(d.socialPreference, ["Private Escape", "Balanced Connection", "Social Exploration"]),
     restoration: bucket(d.recoveryNeed, ["Constant Activity", "Balanced Renewal", "Deep Renewal"]),
   };
-}
-
-function buildPhilosophy(identityTitle: string, compass: JourneyCompass): string {
-  return `Your journey begins with ${compass.journeyPace.toLowerCase()}, allowing space to arrive fully before the experience deepens. As ${identityTitle}, you're drawn toward ${compass.adventure.toLowerCase()}, guided by a ${compass.comfortPhilosophy.toLowerCase()} sensibility. The days ahead are shaped around ${compass.restoration.toLowerCase()}, so the journey gives back as much as it asks of you.`;
-}
-
-function buildWhyThisFits(identityTitle: string, compass: JourneyCompass): string {
-  return `Your responses suggest you are seeking more than a holiday. As ${identityTitle}, you value ${compass.socialEnergy.toLowerCase()} and a rhythm defined by ${compass.journeyPace.toLowerCase()}. Rather than moving quickly between destinations, this journey builds intentionally toward its peak before allowing time for ${compass.restoration.toLowerCase()}.`;
 }
 
 export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise<JourneyBlueprint> {
@@ -63,40 +55,69 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
 
   const scores = scoreLodges(profile, lodges);
   const scoreMap = new Map(scores.map((s) => [s.lodgeId, s]));
-  const sequence = sequenceJourney(profile, scores, lodges);
+
+  // One route search. sequenceJourney() is by definition rankJourneyRoutes(...)[0].sequence, so the lodges chosen are
+  // identical; keeping the whole route also gives the narrative layer the legs and flags. If no route exists we fall
+  // back to sequenceJourney(), which returns the same empty sequence it always has.
+  const route = rankJourneyRoutes(profile, scores, lodges, { maxRoutes: 1 })[0] ?? null;
+  const sequence = route ? route.sequence : sequenceJourney(profile, scores, lodges);
   const compass = buildCompass(profile);
 
-  const architecture: JourneyArchitectureStage[] = sequence.entries.map((e) => ({
+  // The lodge's own memory and feel text, for the opening line of each card in the template path. One extra query for
+  // the stops only; it never chooses lodges. If it fails, cards keep the plain allowlisted description.
+  let factsMap = new Map<string, LodgeFacts>();
+  try {
+    factsMap = await loadLodgeFacts(sequence.entries.map((e) => e.lodgeId));
+  } catch {
+    factsMap = new Map<string, LodgeFacts>();
+  }
+
+  // What each stop does at this point of this journey (lib/sre/roleSentence.ts). The JSE only places a Nairobi lodge as
+  // the first stop (the one-night gateway), so a first stop whose region says Nairobi is treated as the gateway night.
+  const count = sequence.entries.length;
+  const firstLodge = count > 0 ? lodgeMap.get(sequence.entries[0].lodgeId) : undefined;
+  const gatewayNight = !!firstLodge && /nairobi/i.test(firstLodge.region);
+  const purposeAt = (index: number, act: JourneyAct) =>
+    roleSentence({ index, count, act, gatewayNight, adventure: compass.adventure, restoration: compass.restoration });
+
+  const architecture: JourneyArchitectureStage[] = sequence.entries.map((e, i) => ({
     act: e.act,
     title: ACT_TITLES[e.act],
-    purpose: ACT_PURPOSE[e.act],
+    purpose: purposeAt(i, e.act),
     lodgeId: e.lodgeId,
   }));
 
-  const experienceCards: ExperienceCard[] = sequence.entries.map((e) => {
+  // Traveler-facing text in this (template) path comes only from the allowlist in lib/sre/travelerSafeText.ts, from
+  // lib/sre/intrigueLine.ts (which filters the lodge's memory and feel text the same way) and from
+  // lib/sre/roleSentence.ts: knowledge-base fields such as bestUsedFor are written for administrators and are never
+  // shown as they are.
+  const experienceCards: ExperienceCard[] = sequence.entries.map((e, i) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
     const score = scoreMap.get(e.lodgeId)!;
+    const facts = factsMap.get(e.lodgeId);
+    const description = safeDescription(lodge.whyChosen, lodge.name, lodge.region);
     return {
       lodgeId: lodge.id,
       name: lodge.name,
       region: lodge.region,
       journeyRole: lodge.experienceDNA.journeyRole,
       tags: lodge.experienceDNA.emotionalTone.slice(0, 3),
-      emotionalDescription: lodge.whyChosen.split(". ")[0] + ".",
+      emotionalDescription: intrigueLine({ memory: facts?.memory, feel: facts?.feel }, description, lodge.name, lodge.region, i),
       whySelected: score.strengths,
       tier: score.tier,
     };
   });
 
-  const timeline: JourneyChapter[] = sequence.entries.map((e) => {
+  const timeline: JourneyChapter[] = sequence.entries.map((e, i) => {
     const lodge = lodgeMap.get(e.lodgeId)!;
+    const setting = settingLine(lodge.ecosystem);
     return {
       dayRange: e.dayRange,
       title: ACT_TITLES[e.act],
       region: lodge.region,
-      purpose: ACT_PURPOSE[e.act],
+      purpose: purposeAt(i, e.act),
       lodgeId: lodge.id,
-      highlights: [lodge.bestUsedFor],
+      highlights: setting ? [setting] : [],
     };
   });
 
@@ -108,16 +129,19 @@ export async function buildJourneyBlueprint(answers: OnboardingAnswers): Promise
     philosophy: "Explore deeply. Rest intentionally. Return transformed.",
   };
 
-  return {
+  const blueprint: JourneyBlueprint = {
     identityTitle,
     identitySlug,
     journeyTheme: sequence.theme,
-    journeyPhilosophy: buildPhilosophy(identityTitle, compass),
+    journeyPhilosophy: journeyPhilosophyText(compass),
     compass,
-    whyThisFits: buildWhyThisFits(identityTitle, compass),
+    whyThisFits: whyThisFitsText(compass, regions, sequence.entries.length),
     architecture,
     experienceCards,
     timeline,
     summary,
   };
+
+  // Off by default (NARRATIVE_ENABLED). Never throws; on any problem it returns this same blueprint with template text.
+  return enrichWithNarrative({ blueprint, answers, profile, route, scores, lodges });
 }
