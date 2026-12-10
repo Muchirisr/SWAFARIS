@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useJourney } from "@/components/providers/JourneyProvider";
 import { sampleBlueprint } from "@/config/demo";
 import { Container } from "@/components/layout/Container";
-import { getHeroImagePath } from "@/lib/utils/images";
-import { IdentityPortrait } from "@/components/journey/IdentityPortrait";
+import { PortraitLayer, PortraitToggle, useIdentityPortrait } from "@/components/journey/IdentityPortrait";
 
 export default function RevealPage() {
   const { blueprint } = useJourney();
   const data = blueprint ?? sampleBlueprint;
   const [stage, setStage] = useState(0);
+  const portrait = useIdentityPortrait(data.identitySlug);
 
   useEffect(() => {
     const t1 = setTimeout(() => setStage(1), 2200);
@@ -24,7 +23,7 @@ export default function RevealPage() {
   return (
     <main className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden py-16">
       <div className="absolute inset-0">
-        <IdentityPortrait slug={data.identitySlug} title={data.identityTitle} />
+        <PortraitLayer portrait={portrait} title="" sizes="100vw" fitClass="object-[50%_25%]" />
         <div className="absolute inset-0 bg-neutral-950/85" />
       </div>
 
@@ -87,15 +86,19 @@ export default function RevealPage() {
                 initial={{ opacity: 0, scale: 1.1, filter: "blur(12px)" }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                 transition={{ duration: 2.6, ease: "easeOut", delay: 0.3 }}
-                className="relative order-1 mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[28px] md:order-2"
+                className="order-1 mx-auto w-full max-w-lg md:order-2"
               >
-                <Image
-                  src={getHeroImagePath()}
-                  alt={data.identityTitle}
-                  fill
-                  sizes="(min-width: 768px) 400px, 90vw"
-                  className="object-cover"
-                />
+                <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[28px]">
+                  <PortraitLayer
+                    portrait={portrait}
+                    title={data.identityTitle}
+                    sizes="(min-width: 768px) 512px, 90vw"
+                    fitClass="object-top"
+                  />
+                </div>
+                <div className="mt-5">
+                  <PortraitToggle portrait={portrait} />
+                </div>
               </motion.div>
             </motion.div>
           )}
