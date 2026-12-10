@@ -6,30 +6,9 @@ import { useJourney } from "@/components/providers/JourneyProvider";
 import { sampleBlueprint } from "@/config/demo";
 import { Container } from "@/components/layout/Container";
 import { ExperienceCard } from "@/components/journey/ExperienceCard";
+import { CompassRow } from "@/components/journey/CompassRow";
 import { Section } from "@/components/layout/Section";
 import { getIdentityImagePath } from "@/lib/utils/images";
-
-const POSITION_MAP: Record<string, string> = {
-  "Quiet Exploration": "10%", "Balanced Exploration": "50%", "Wild Adventure": "90%",
-  "Slow Immersion": "10%", "Fast Expedition": "90%",
-  "Private Escape": "10%", "Balanced Connection": "50%", "Social Exploration": "90%",
-  "Constant Activity": "90%", "Balanced Renewal": "50%", "Deep Renewal": "10%",
-};
-
-function CompassRow({ label, left, right, value }: { label: string; left: string; right: string; value: string }) {
-  const position = POSITION_MAP[value] ?? "50%";
-  return (
-    <div className="mb-8">
-      <p className="text-sm text-neutral-500 mb-2">{label}</p>
-      <div className="relative h-[2px] bg-neutral-800 rounded-full">
-        <div className="absolute -top-[5px] w-3 h-3 rounded-full bg-gold" style={{ left: position, transform: "translateX(-50%)" }} />
-      </div>
-      <div className="flex justify-between mt-2 text-xs text-neutral-500">
-        <span>{left}</span><span>{right}</span>
-      </div>
-    </div>
-  );
-}
 
 const TIER_LABEL: Record<string, string> = {
   exceptional: "Exceptional Fit", strong: "Strong Alignment", supporting: "Supporting Experience", excluded: "",
@@ -68,14 +47,16 @@ export default function BlueprintPage() {
       <Section>
         <Container maxWidth="max-w-xl">
           <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-10 text-center">Your Journey Compass</h2>
-          <CompassRow label="Adventure" left="Quiet Exploration" right="Wild Adventure" value={data.compass.adventure} />
-          <CompassRow label="Journey Pace" left="Slow Immersion" right="Fast Expedition" value={data.compass.journeyPace} />
-          <CompassRow label="Social Energy" left="Private Escape" right="Social Exploration" value={data.compass.socialEnergy} />
-          <CompassRow label="Restoration" left="Deep Renewal" right="Constant Activity" value={data.compass.restoration} />
-          <div className="text-center mt-4">
-            <span className="inline-block px-4 py-2 rounded-full border border-gold/40 text-gold text-sm">
-              {data.compass.comfortPhilosophy}
-            </span>
+          <div className="glass rounded-[28px] p-6 md:p-10">
+            <CompassRow label="Adventure" left="Quiet Exploration" right="Wild Adventure" value={data.compass.adventure} />
+            <CompassRow label="Journey Pace" left="Slow Immersion" right="Fast Expedition" value={data.compass.journeyPace} />
+            <CompassRow label="Social Energy" left="Private Escape" right="Social Exploration" value={data.compass.socialEnergy} />
+            <CompassRow label="Restoration" left="Deep Renewal" right="Constant Activity" value={data.compass.restoration} />
+            <div className="text-center mt-10">
+              <span className="inline-block px-4 py-2 rounded-full border border-gold/40 text-gold text-sm">
+                {data.compass.comfortPhilosophy}
+              </span>
+            </div>
           </div>
         </Container>
       </Section>
