@@ -10,7 +10,7 @@ import { whatsappUrl } from "@/lib/contact";
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
 export default function InquiryPage() {
-  const { blueprint } = useJourney();
+  const { blueprint, saved } = useJourney();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -33,7 +33,7 @@ export default function InquiryPage() {
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, message, channel: "form", consent }),
+        body: JSON.stringify({ name, email, phone, message, channel: "form", consent, shareSlug: saved?.shareSlug }),
       });
 
       if (!response.ok) throw new Error("Request failed");
