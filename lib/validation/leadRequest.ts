@@ -19,6 +19,10 @@ export const leadRequestSchema = z.object({
     .transform((v) => (v.length > 0 ? v : undefined))
     .optional(),
   channel: z.enum(["form", "whatsapp", "email"]).optional().default("form"),
+  // The traveler must tick the consent box; the server records when and which policy version.
+  consent: z.literal(true, { error: "Please agree to be contacted before sending." }),
+  // Optional: lets us link the enquiry to the journey the traveler was looking at. Resolved server-side.
+  shareSlug: z.string().trim().max(100).optional(),
 });
 
 export type LeadRequest = z.infer<typeof leadRequestSchema>;
