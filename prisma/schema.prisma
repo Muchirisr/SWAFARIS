@@ -254,6 +254,8 @@ model Lead {
   channel String
   message String?
   status  String  @default("new")
+      consentAt      DateTime? @map("consent_at")
+  consentVersion String?   @map("consent_version")
 
   createdAt DateTime @default(now()) @map("created_at")
 
