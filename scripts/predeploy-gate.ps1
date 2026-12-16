@@ -5,7 +5,8 @@ $ErrorActionPreference = "Continue"
 $env:NARRATIVE_ENABLED = "false"   # the gate is about the flag-off path, whatever .env says
 
 $steps = @(
-  @{ n = "typecheck";                 c = "npx tsc --noEmit" },
+    @{ n = "typecheck";                 c = "npx tsc --noEmit" },
+  @{ n = "prisma schema validate";    c = "npx prisma validate" },
   @{ n = "sme vocabulary audit";      c = "npx tsx scripts/sme-vocabulary-audit.ts" },
   @{ n = "jse rules check";           c = "npx tsx scripts/jse-rules-check.ts" },
   @{ n = "identity golden test";      c = "npx tsx scripts/identity-golden-test.ts" },
@@ -22,7 +23,9 @@ $steps = @(
   @{ n = "narrative stream";          c = "npx tsx scripts/narrative-stream-test.ts" },
   @{ n = "narrative diagnostics";     c = "npx tsx scripts/narrative-diagnostics-test.ts" },
   @{ n = "narrative enrich";          c = "npx tsx scripts/narrative-enrich-test.ts" },
-  @{ n = "blueprint parity";          c = "npx tsx scripts/blueprint-parity-check.ts" },
+    @{ n = "blueprint parity";          c = "npx tsx scripts/blueprint-parity-check.ts" },
+  @{ n = "onboarding screens";        c = "npx tsx scripts/onboarding-screens-check.ts" },
+  @{ n = "onboarding copy";           c = "npx tsx scripts/onboarding-copy-check.ts" },
   @{ n = "production build";          c = "npx next build" }
 )
 
