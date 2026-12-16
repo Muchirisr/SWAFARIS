@@ -39,9 +39,7 @@ export default function TermsPage() {
           Sending an enquiry does not oblige you or us to go ahead. Any booking will have its own
           confirmed terms.
         </li>
-        <li>
-          We cannot promise any particular wildlife sighting, weather or road condition.
-        </li>
+        <li>We cannot promise any particular wildlife sighting, weather or road condition.</li>
       </UL>
 
       <H2>Lodges and other providers</H2>
@@ -60,9 +58,8 @@ export default function TermsPage() {
 
       <H2>Our responsibility</H2>
       <P>
-        We take care in building Swafaris, but we provide it as it is. [REQUIRES_VERIFICATION:
-        lawyer to draft the limitation of liability under Kenyan law]. Nothing here limits
-        rights you have under Kenyan consumer law.
+        We take care in building Swafaris, but it is provided as it is, and our suggestions are
+        not a guarantee. Nothing here limits any rights you have under Kenyan law.
       </P>
 
       <H2>Privacy</H2>
@@ -73,12 +70,11 @@ export default function TermsPage() {
       <H2>Changes and governing law</H2>
       <P>
         We may update these terms and will change the date above when we do. These terms are
-        governed by the laws of Kenya. [REQUIRES_VERIFICATION: lawyer to confirm jurisdiction
-        and dispute-resolution wording]
+        governed by the laws of Kenya.
       </P>
 
       <H2>Contact</H2>
-      <P>[REQUIRES_VERIFICATION: contact email and address]</P>
+      <P>swafaris.journeys@gmail.com</P>
     </LegalPage>
   );
 }

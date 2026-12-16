@@ -17,9 +17,8 @@ export default function PrivacyPage() {
 
       <H2>Who we are</H2>
       <P>
-        Swafaris is operated by [REQUIRES_VERIFICATION: legal name or trading name of the data
-        controller], [REQUIRES_VERIFICATION: postal address, Kenya]. You can reach us at
-        [REQUIRES_VERIFICATION: contact email] or on WhatsApp.
+        Swafaris is operated by Simon M Muchiri in Kenya. You can reach us at
+        swafaris.journeys@gmail.com or on WhatsApp.
       </P>
 
       <H2>What we collect</H2>
@@ -27,12 +26,13 @@ export default function PrivacyPage() {
         <li>Your answers to our questions about how you like to travel.</li>
         <li>The journey we shape from those answers, and the private link to it.</li>
         <li>
-          If you send us an enquiry: your name and contact details, your message, the contact
-          method you chose, and a record of when you agreed to this notice.
+          If you send us an enquiry: your name, email address, phone number (if you give one),
+          your message (if you write one), the contact method you chose, a link to the journey
+          you were looking at, and a record of when you agreed to this notice.
         </li>
         <li>
           Basic technical records that our hosting provider may keep, such as your IP address and
-          the time of your visit. [REQUIRES_VERIFICATION: confirm what Vercel logs]
+          the time of your visit.
         </li>
       </UL>
       <P>
@@ -51,21 +51,32 @@ export default function PrivacyPage() {
       <P>
         We use service providers to run Swafaris: a database host (Supabase), a web host (Vercel)
         and an email service (Resend). They handle data only to provide those services to us. We
-        do not sell your personal data. [REQUIRES_VERIFICATION: founder to confirm the next
-        sentence] We will not pass your enquiry to a lodge or operator unless you ask us to.
+        do not sell your personal data. We will not pass your enquiry to a lodge or operator
+        unless you ask us to.
       </P>
 
       <H2>Data stored outside Kenya</H2>
       <P>
-        Our database is hosted in Europe (Sweden), and our other providers may process data in
-        other countries. [REQUIRES_VERIFICATION: lawyer to confirm the safeguards and lawful basis
-        for these transfers under the Data Protection Act, 2019]
+        Our database is hosted in Europe (Sweden), and our other service providers may process
+        data in other countries. We share only what each provider needs to do its job.
       </P>
 
       <H2>How long we keep it</H2>
+      <UL>
+        <li>
+          Enquiries: while we are in touch with you, and for 12 months after our last contact.
+        </li>
+        <li>Journeys and answers that never led to an enquiry: 12 months.</li>
+      </UL>
       <P>
-        [REQUIRES_VERIFICATION: retention period for journeys, answers and enquiries]. When we no
-        longer need your data, we delete it or remove anything that identifies you.
+        After that we delete your personal data. If you ask us to delete it sooner, we will.
+      </P>
+
+      <H2>Improving Swafaris</H2>
+      <P>
+        We may keep combined, anonymised statistics, such as how many people choose each style of
+        journey, to improve Swafaris. These cannot identify you. We do not use your enquiry
+        details or your free-text note for this.
       </P>
 
       <H2>Your rights</H2>
