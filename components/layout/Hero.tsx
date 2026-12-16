@@ -17,22 +17,23 @@ export function Hero() {
       >
         <Image
           src={getHeroImagePath()}
-          alt="Kenyan savannah at golden hour"
+          alt="Kenyan savannah landscape"
           fill
           priority
+          sizes="100vw"
           className="object-cover"
         />
       </motion.div>
 
-      {/* Cinematic dark gradient overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/80 via-neutral-950/40 to-neutral-950" />
+      {/* Black overlay for white text, fading into the ivory page below */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.5)_65%,#fbf7ef_100%)]" />
 
-      <div className="relative z-10 text-center px-6">
+      <div className="relative z-10 text-center px-6 max-w-3xl">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3 }}
-          className="gold-text uppercase tracking-[0.4em] text-xs md:text-sm mb-8 font-medium"
+          className="font-display uppercase tracking-[0.4em] text-lg md:text-xl mb-8 font-medium text-[#faecb4]"
         >
           Swafaris
         </motion.p>
@@ -41,18 +42,19 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.6 }}
-          className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-medium leading-[1.05] mb-6 text-white"
+          className="font-display text-4xl sm:text-5xl md:text-7xl font-medium leading-[1.05] mb-6 text-white"
         >
-          Discover Kenya,<br />your way.
+          A Kenya safari that starts with you.
         </motion.h1>
 
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 1.2 }}
-          className="text-neutral-300 text-lg md:text-xl mb-12 max-w-xl mx-auto font-light"
+          className="text-white/90 text-lg md:text-xl mb-10 max-w-xl mx-auto font-light leading-relaxed"
         >
-          Curated by intelligence. Felt by heart.
+          Answer a few honest questions about how you like to travel. We shape a personal safari
+          journey across Kenya&rsquo;s lodges, set in an order that suits you.
         </motion.p>
 
         <motion.div
@@ -62,22 +64,24 @@ export function Hero() {
           className="flex flex-col sm:flex-row gap-4 justify-center"
         >
           <Link href="/begin" className="gold-btn rounded-full px-8 py-4 font-medium">
-            Begin Your Journey
+            Begin your journey
           </Link>
-          <a href="#how-it-works" className="px-8 py-4 rounded-full border border-white/30 text-white font-medium hover:border-white/60 transition-colors backdrop-blur-sm">
-            How It Works
+          <a
+            href="#how-it-works"
+            className="px-8 py-4 rounded-full border border-white/40 text-white font-medium hover:border-white/70 transition-colors backdrop-blur-sm"
+          >
+            How it works
           </a>
         </motion.div>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 2 }}
+                    className="text-white/90 text-sm mt-6"
+        >
+          About two minutes. No payment, no commitment.
+        </motion.p>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 2.2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
-      >
-        <div className="w-[1px] h-12 bg-gradient-to-b from-white/60 to-transparent" />
-      </motion.div>
     </section>
   );
 }
