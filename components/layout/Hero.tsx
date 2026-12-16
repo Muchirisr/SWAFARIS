@@ -10,7 +10,7 @@ export function Hero() {
   return (
     <section className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden flex items-center justify-center">
       <motion.div
-        initial={{ scale: 1.08 }}
+                initial={{ scale: 1.03 }}
         animate={{ scale: 1 }}
         transition={{ duration: 12, ease: "easeOut" }}
         className="absolute inset-0"
@@ -21,7 +21,7 @@ export function Hero() {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+                    className="object-cover object-[95%_center] md:object-center"
         />
       </motion.div>
 
