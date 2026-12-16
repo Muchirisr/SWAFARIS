@@ -75,7 +75,7 @@ export default function QuestionsPage() {
   let cardCount = 0;
 
   return (
-    <main onClick={skipWait} className="min-h-screen min-h-[100dvh] wash flex flex-col">
+        <main onClick={skipWait} className="theme-light min-h-screen min-h-[100dvh] wash flex flex-col">
       <div className="w-full h-1 bg-neutral-900">
         <div className="h-1 bg-gold transition-all duration-500" style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>

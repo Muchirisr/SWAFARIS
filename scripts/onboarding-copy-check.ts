@@ -8,6 +8,13 @@ const HINT_SCREENS = new Set(["travelIntention", "transformationGoal"]);
 const ECHO_SCREENS = new Set(["arriving", "days", "movesYou"]);
 const FORBIDDEN = /\b(guarantee[sd]?|sure to see|you will see|you'll see|score|scores|database|archetype|ontology|algorithm|cure|heal|treatment)\b/i;
 
+// Digits are allowed only in the labels of the budget cards (approved price ranges); everywhere else they still fail.
+const BUDGET_LABELS = new Set(
+  ONBOARDING_SCREENS.flatMap((s) =>
+    s.groups.flatMap((g) => g.options.filter((o) => "budgetTier" in o.sets).map((o) => o.label)),
+  ),
+);
+
 let problems = 0;
 const fail = (msg: string) => { problems++; console.log(`FAIL  ${msg}`); };
 const strings: [string, string][] = [];
@@ -40,7 +47,7 @@ const chapters = ONBOARDING_SCREENS.map((s) => s.chapter);
 if (new Set(chapters).size !== chapters.length) fail("chapter names must be unique");
 for (const [where, text] of strings) {
   if (FORBIDDEN.test(text)) fail(`${where}: forbidden wording in "${text}"`);
-  if (/[0-9]/.test(text) && !/^(3-5|6-8|9-12|13\+) Days$/.test(text)) fail(`${where}: contains a digit ("${text}"); no figures in this copy`);
+  if (/[0-9]/.test(text) && !BUDGET_LABELS.has(text)) fail(`${where}: contains a digit ("${text}"); no figures in this copy`);
 }
 
 console.log(`${ONBOARDING_SCREENS.length} screens, ${strings.length} pieces of copy checked`);

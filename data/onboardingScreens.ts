@@ -35,6 +35,14 @@ const two = (label: string, a: [AnswerField, string], b: [AnswerField, string], 
   echo,
   sets: { [a[0]]: a[1], [b[0]]: b[1] },
 });
+// Shown to travellers as price ranges only (USD per person, per night). The tier names stay internal.
+const BUDGET_OPTIONS: ScreenOption[] = [
+  one("budgetTier", "Value", "Value (under $150)"),
+  one("budgetTier", "Mid-range", "Mid-range ($150 – $299)"),
+  one("budgetTier", "Premium", "Premium ($300 – $499)"),
+  one("budgetTier", "Luxury", "Luxury ($500 – $799)"),
+  one("budgetTier", "Ultra Luxury", "Ultra Luxury ($800 or more)"),
+];
 
 export const ONBOARDING_SCREENS: OnboardingScreen[] = [
   {
@@ -145,7 +153,7 @@ export const ONBOARDING_SCREENS: OnboardingScreen[] = [
     noteLabel: "Anything else we should know?",
     closing: "Safari njema. Your journey is taking shape.",
     groups: [
-      { title: "The level of stay that feels right", options: ["Value", "Mid-range", "Premium", "Luxury", "Ultra Luxury"].map((v) => one("budgetTier", v)) },
+                  { title: "What feels right per person, per night? Some lodges include meals.", options: BUDGET_OPTIONS },
       { title: "How long would you like to travel?", options: ["3-5 Days", "6-8 Days", "9-12 Days", "13+ Days"].map((v) => one("tripDuration", v)) },
     ],
   },
