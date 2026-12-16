@@ -4,7 +4,7 @@ import { leadRequestSchema } from "@/lib/validation/leadRequest";
 import { sendLeadNotification } from "@/lib/notifications/sendLeadNotification";
 
 // Bump this when the privacy policy changes in a way that needs fresh consent.
-const CONSENT_VERSION = "2026-12";
+const CONSENT_VERSION = "2026-12-16";
 
 export async function POST(request: Request) {
   // Guard 1: the body must be parseable JSON.
