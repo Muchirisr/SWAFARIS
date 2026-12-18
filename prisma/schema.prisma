@@ -346,4 +346,13 @@ model LodgeDataQuality {
   verificationRequirements String[]  @default([])
 
   @@map("lodge_data_quality")
+  model RateLimitHit {
+  id        String   @id @default(uuid())
+  bucket    String
+  keyHash   String   @map("key_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([bucket, keyHash, createdAt])
+  @@map("rate_limit_hits")
+}
 }

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db/client";
 import { buildJourneyBlueprint } from "@/lib/sre/buildBlueprint";
 import { onboardingAnswersSchema } from "@/lib/validation/onboardingAnswers";
 import type { OnboardingAnswers } from "@/types/stm";
-
+import { checkRateLimit, clientKey } from "@/lib/security/rateLimit";
 function toShareSlug(identityTitle: string): string {
   const base = identityTitle
     .toLowerCase()
@@ -16,6 +16,15 @@ function toShareSlug(identityTitle: string): string {
 }
 
 export async function POST(request: Request) {
+  // Guard 0: cap how many journeys one connection can create per hour.
+  const limit = await checkRateLimit("generate", clientKey(request), 20, 3600);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many journeys were created from your connection in the last hour. Please try again a little later." },
+      { status: 429, headers: { "Retry-After": "3600" } },
+    );
+  }
+
   // Guard 1: the body must be parseable JSON.
   let body: unknown;
   try {

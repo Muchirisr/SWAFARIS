@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy notice" updated="16 December 2026">
+    <LegalPage title="Privacy notice" updated="17 December 2026">
       <P>
         This notice explains what personal data Swafaris collects, why, who handles it and what
         choices you have. We aim to keep it plain and short.
@@ -31,8 +31,9 @@ export default function PrivacyPage() {
           you were looking at, and a record of when you agreed to this notice.
         </li>
         <li>
-          Basic technical records that our hosting provider may keep, such as your IP address and
-          the time of your visit.
+                    Basic technical records that our hosting provider may keep, such as your IP address and
+          the time of your visit. To limit misuse, we also keep a scrambled (hashed) form of your
+          connection address for up to 24 hours.
         </li>
       </UL>
       <P>
