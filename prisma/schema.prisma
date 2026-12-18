@@ -345,8 +345,10 @@ model LodgeDataQuality {
   confidenceLevel          String?
   verificationRequirements String[]  @default([])
 
-  @@map("lodge_data_quality")
-  model RateLimitHit {
+    @@map("lodge_data_quality")
+}
+
+model RateLimitHit {
   id        String   @id @default(uuid())
   bucket    String
   keyHash   String   @map("key_hash")
@@ -354,5 +356,4 @@ model LodgeDataQuality {
 
   @@index([bucket, keyHash, createdAt])
   @@map("rate_limit_hits")
-}
 }
