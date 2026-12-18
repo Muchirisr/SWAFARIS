@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useJourney } from "@/components/providers/JourneyProvider";
+import { useJourney, type GenerateResult } from "@/components/providers/JourneyProvider";
 import { Container } from "@/components/layout/Container";
 
 const STAGES = [
@@ -12,21 +13,37 @@ const STAGES = [
   "Creating your Journey Blueprint...",
 ];
 
+const ERROR_TEXT: Record<"rate_limited" | "failed", string> = {
+  rate_limited:
+    "Too many journeys were created from your connection in the last hour. Please try again a little later.",
+  failed: "Something went wrong while creating your journey. Please try again.",
+};
+
 export default function ProcessingPage() {
   const router = useRouter();
   const { generateBlueprint } = useJourney();
   const [stage, setStage] = useState(0);
-  const [blueprintReady, setBlueprintReady] = useState(false);
+  const [result, setResult] = useState<GenerateResult | null>(null);
   const hasGenerated = useRef(false);
+
+  const run = useCallback(() => {
+    setResult(null);
+    setStage(0);
+    generateBlueprint().then(setResult);
+  }, [generateBlueprint]);
 
   useEffect(() => {
     if (!hasGenerated.current) {
       hasGenerated.current = true;
-      generateBlueprint().then(() => setBlueprintReady(true));
+      run();
     }
-  }, [generateBlueprint]);
+  }, [run]);
+
+  const blueprintReady = result === "ok";
+  const errored = result === "rate_limited" || result === "failed";
 
   useEffect(() => {
+    if (errored) return;
     if (stage >= STAGES.length - 1) {
       if (!blueprintReady) return;
       const t = setTimeout(() => router.push("/reveal"), 1300);
@@ -34,14 +51,44 @@ export default function ProcessingPage() {
     }
     const t = setTimeout(() => setStage((s) => s + 1), 1300);
     return () => clearTimeout(t);
-  }, [stage, blueprintReady, router]);
+  }, [stage, blueprintReady, errored, router]);
+
+  // Starts ivory like the questions, then fades to the dark of the reveal.
+  const dark = stage >= 1 && !errored;
 
   return (
-    <main className="min-h-screen min-h-[100dvh] wash flex items-center justify-center">
-      <Container className="text-center">
-        <p key={stage} className="text-xl md:text-2xl text-neutral-200 font-light animate-pulse">
-          {STAGES[stage]}
-        </p>
+    <main className="relative min-h-screen min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#fbf7ef]">
+      <div
+        aria-hidden
+        className={`absolute inset-0 wash transition-opacity duration-[1800ms] ease-in-out motion-reduce:transition-none ${
+          dark ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <Container className="relative text-center" maxWidth="max-w-xl">
+        {errored ? (
+          <div className="theme-light">
+            <p className="text-xl text-neutral-100 mb-8">{ERROR_TEXT[result as "rate_limited" | "failed"]}</p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              {result === "failed" && (
+                <button type="button" onClick={run} className="gold-btn rounded-full px-8 py-4 font-medium">
+                  Try again
+                </button>
+              )}
+              <Link href="/begin" className="px-8 py-4 rounded-full border border-neutral-700 text-neutral-200">
+                Back to the start
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <p
+            key={stage}
+            className={`text-xl md:text-2xl font-light animate-pulse transition-colors duration-[1800ms] motion-reduce:transition-none motion-reduce:animate-none ${
+              dark ? "text-neutral-200" : "text-[#1f4d3a]"
+            }`}
+          >
+            {STAGES[stage]}
+          </p>
+        )}
       </Container>
     </main>
   );
