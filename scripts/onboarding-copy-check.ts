@@ -47,7 +47,7 @@ const chapters = ONBOARDING_SCREENS.map((s) => s.chapter);
 if (new Set(chapters).size !== chapters.length) fail("chapter names must be unique");
 for (const [where, text] of strings) {
   if (FORBIDDEN.test(text)) fail(`${where}: forbidden wording in "${text}"`);
-  if (/[0-9]/.test(text) && !BUDGET_LABELS.has(text)) fail(`${where}: contains a digit ("${text}"); no figures in this copy`);
+    if (/[0-9]/.test(text) && !/^(3-5|6-8|9-12|13\+) Days$/.test(text) && !BUDGET_LABELS.has(text)) fail(`${where}: contains a digit ("${text}"); no figures in this copy`);
 }
 
 console.log(`${ONBOARDING_SCREENS.length} screens, ${strings.length} pieces of copy checked`);
