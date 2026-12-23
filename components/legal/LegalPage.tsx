@@ -1,7 +1,8 @@
 // components/legal/LegalPage.tsx
-import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
+import { Footer } from "@/components/layout/Footer";
+import { BackLink } from "@/components/legal/BackLink";
 
 export function LegalPage({
   title,
@@ -16,14 +17,13 @@ export function LegalPage({
     <main className="wash min-h-screen min-h-[100dvh]">
       <Section>
         <Container maxWidth="max-w-2xl">
-          <Link href="/" className="text-sm text-neutral-400 hover:text-gold">
-            ← Swafaris
-          </Link>
+                    <BackLink />
           <h1 className="font-display text-4xl md:text-5xl font-semibold mt-8 mb-2">{title}</h1>
           <p className="text-sm text-neutral-500 mb-10">Last updated {updated}</p>
           <div className="space-y-4">{children}</div>
         </Container>
-      </Section>
+            </Section>
+      <Footer />
     </main>
   );
 }
