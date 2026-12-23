@@ -42,7 +42,7 @@ import type { CompatibilityScore } from "@/types/sme";
 import type { JourneyAct, JourneySequence, JourneySequenceEntry } from "@/types/jse";
 import type { JourneyRole } from "@/types/common";
 import { ARRIVAL_ZONE, arrivalLegHours, legHours, regionOfZone, zoneOf, type ZoneId } from "@/lib/jse/regionTravel";
-import { budgetTierIndex } from "@/lib/ontology/vocabulary";
+import { BUDGET_TIERS, budgetTierIndex } from "@/lib/ontology/vocabulary";
 
 const ACT_ORDER: JourneyAct[] = ["arrival", "immersion", "climax", "reflection", "farewell"];
 
@@ -375,12 +375,15 @@ export function rankJourneyRoutes(
   // Budget pool: keep lodges within the traveler's budget band (1 tier above to 2 tiers below).
   const budgetIdx = budgetTierIndex(String(profile.budgetTier));
   if (budgetIdx < 0) warnUnknownTier("traveler profile", String(profile.budgetTier));
+    const topIdx = BUDGET_TIERS.length - 1; // the top tier has no price ceiling
   const budgetPool = budgetIdx < 0
     ? eligible
     : eligible.filter((s) => {
         const tier = String(lodgeMap.get(s.lodgeId)!.budgetTier);
         const idx = budgetTierIndex(tier);
         if (idx < 0) { warnUnknownTier(`lodge ${s.lodgeId}`, tier); return false; }
+                // The top tier has no price ceiling, so only travellers who chose it are shown those lodges.
+        if (idx === topIdx && budgetIdx < topIdx) return false;
         return idx - budgetIdx <= MAX_TIERS_ABOVE_BUDGET && budgetIdx - idx <= MAX_TIERS_BELOW_BUDGET;
       });
 
