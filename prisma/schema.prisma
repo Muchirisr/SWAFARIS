@@ -32,6 +32,18 @@ model Lodge {
   experienceIdentity     String?  @map("experience_identity")
   rawSourceJson          Json?
 
+  // Checked nightly rate, USD per person sharing. Rules and bands: config/budgetTiers.ts. All optional: a lodge
+  // without a price keeps working exactly as before.
+  priceBasis     String?   @map("price_basis") // per_person_sharing | per_room_for_two | exclusive_use (how the lodge publishes it)
+  ratePpLowUsd   Int?      @map("rate_pp_low_usd") // lowest standard-season rate, per person
+  ratePpHighUsd  Int?      @map("rate_pp_high_usd") // highest standard-season rate, per person
+  boardBasis     String?   @map("board_basis") // full board, B&B, game package ...
+  priceFeesNote  String?   @map("price_fees_note") // what the rate leaves out (park fees, transfers ...)
+  priceSourceUrl String?   @map("price_source_url")
+  priceCheckedOn DateTime? @map("price_checked_on") @db.Date
+  priceRateYear  Int?      @map("price_rate_year") // the year of the rate sheet
+  priceStatus    String?   @map("price_status") // verified | provisional | unverified
+
   experienceDna LodgeExperienceDna?
   narrative     LodgeNarrative?
   chapters      JourneyChapter[]
