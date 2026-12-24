@@ -26,6 +26,7 @@ $steps = @(
     @{ n = "blueprint parity";          c = "npx tsx scripts/blueprint-parity-check.ts" },
   @{ n = "onboarding screens";        c = "npx tsx scripts/onboarding-screens-check.ts" },
   @{ n = "onboarding copy";           c = "npx tsx scripts/onboarding-copy-check.ts" },
+    @{ n = "budget bands";              c = "npx tsx scripts/budget-bands-check.ts" },
   @{ n = "production build";          c = "npx next build" }
 )
 
