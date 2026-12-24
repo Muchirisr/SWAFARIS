@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useJourney } from "@/components/providers/JourneyProvider";
-import { sampleBlueprint } from "@/config/demo";
+import { NoJourney } from "@/components/journey/NoJourney";
 import { Container } from "@/components/layout/Container";
 import { ExperienceCard } from "@/components/journey/ExperienceCard";
 import { CompassRow } from "@/components/journey/CompassRow";
@@ -16,11 +16,12 @@ const TIER_LABEL: Record<string, string> = {
 
 export default function BlueprintPage() {
   const { blueprint } = useJourney();
-  const data = blueprint ?? sampleBlueprint;
+    if (!blueprint) return <NoJourney />;
+  const data = blueprint;
 
   return (
     <main className="wash min-h-screen">
-      <Section className="relative overflow-hidden pt-24 pb-16 text-center">
+      <Section className="relative overflow-hidden pt-16 pb-10 md:pt-24 md:pb-16 text-center">
         <div className="absolute inset-0">
           <Image
             src={getIdentityImagePath(data.identitySlug)}
@@ -37,14 +38,44 @@ export default function BlueprintPage() {
         </Container>
       </Section>
 
+      <Section>
+        <Container>
+          <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-8 text-center">Your Route</h2>
+          <ol className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-6 max-w-sm md:max-w-none mx-auto">
+            {data.architecture.map((stage, i) => (
+              <li key={stage.lodgeId} className="flex items-center gap-4 md:flex-1 md:flex-col md:text-center">
+                <span className="w-9 h-9 shrink-0 rounded-full bg-gold text-neutral-950 flex items-center justify-center font-semibold">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="font-medium">{stage.title}</p>
+                  <p className="hidden md:block text-sm text-neutral-500 mt-1">{stage.purpose}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </Section>
+
       <Section className="bg-neutral-900">
+        <Container>
+          <h2 className="font-display text-2xl text-gold tracking-wide mb-10 text-center">Recommended Experiences</h2>
+          <div className="grid md:grid-cols-2 gap-8">
+            {data.experienceCards.map((card) => (
+              <ExperienceCard key={card.lodgeId} card={card} />
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      <Section>
         <Container maxWidth="max-w-2xl" className="text-center">
           <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-6">Journey Philosophy</h2>
           <p className="text-xl md:text-2xl text-neutral-200 leading-relaxed font-light">{data.journeyPhilosophy}</p>
         </Container>
       </Section>
 
-      <Section>
+      <Section className="bg-neutral-900">
         <Container maxWidth="max-w-xl">
           <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-10 text-center">Your Journey Compass</h2>
           <div className="glass rounded-[28px] p-6 md:p-10">
@@ -61,42 +92,14 @@ export default function BlueprintPage() {
         </Container>
       </Section>
 
-      <Section className="bg-neutral-900">
+      <Section>
         <Container maxWidth="max-w-2xl" className="text-center">
           <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-6">Why This Journey Fits You</h2>
           <p className="text-lg text-neutral-300 leading-relaxed">{data.whyThisFits}</p>
         </Container>
       </Section>
 
-      <Section>
-        <Container>
-          <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-10 text-center">Journey Architecture</h2>
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            {data.architecture.map((stage, i) => (
-              <div key={stage.lodgeId} className="text-center flex-1">
-                <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-gold text-neutral-950 flex items-center justify-center font-semibold">
-                  {i + 1}
-                </div>
-                <p className="font-medium mb-1">{stage.title}</p>
-                <p className="text-sm text-neutral-500">{stage.purpose}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      <Section className="bg-neutral-900">
-        <Container>
-          <h2 className="font-display text-2xl text-gold tracking-wide mb-10 text-center">Recommended Experiences</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {data.experienceCards.map((card) => (
-              <ExperienceCard key={card.lodgeId} card={card} />
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      <Section className="text-center">
+      <Section className="bg-neutral-900 text-center">
         <Container>
           <h2 className="text-lg text-gold uppercase tracking-[0.2em] mb-6">Your Journey At A Glance</h2>
           <p className="text-2xl font-semibold mb-2">{data.summary.journeyStyle}</p>

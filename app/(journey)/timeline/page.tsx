@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useJourney } from "@/components/providers/JourneyProvider";
-import { sampleBlueprint } from "@/config/demo";
+import { NoJourney } from "@/components/journey/NoJourney";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 
 export default function TimelinePage() {
   const { blueprint } = useJourney();
-  const data = blueprint ?? sampleBlueprint;
+    if (!blueprint) return <NoJourney />;
+  const data = blueprint;
 
   return (
     <main className="wash min-h-screen">

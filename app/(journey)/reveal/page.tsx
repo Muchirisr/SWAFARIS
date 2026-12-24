@@ -4,13 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useJourney } from "@/components/providers/JourneyProvider";
-import { sampleBlueprint } from "@/config/demo";
+import { NoJourney } from "@/components/journey/NoJourney";
+import type { JourneyBlueprint } from "@/types/journey";
 import { Container } from "@/components/layout/Container";
 import { PortraitLayer, PortraitToggle, useIdentityPortrait } from "@/components/journey/IdentityPortrait";
 
 export default function RevealPage() {
   const { blueprint } = useJourney();
-  const data = blueprint ?? sampleBlueprint;
+  if (!blueprint) return <NoJourney />;
+  return <Reveal data={blueprint} />;
+}
+
+function Reveal({ data }: { data: JourneyBlueprint }) {
   const [stage, setStage] = useState(0);
   const portrait = useIdentityPortrait(data.identitySlug);
 

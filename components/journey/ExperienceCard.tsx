@@ -21,7 +21,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       transition={{ duration: 0.7 }}
       className="rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 group"
     >
-      <div className="relative h-56 w-full overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900">
+            <div className="relative h-44 md:h-56 w-full overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900">
         <SafeImage
           src={getLodgeImagePath(card.lodgeId)}
           alt={card.name}
@@ -38,13 +38,13 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
 
       <div className="p-6">
         <p className="text-sm text-neutral-500 mb-4">{card.region}</p>
-        <div className="flex flex-wrap gap-2 mb-4">
+                <div className="hidden md:flex flex-wrap gap-2 mb-4">
           {card.tags.map((tag) => (
             <span key={tag} className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-neutral-400">{tag}</span>
           ))}
         </div>
-        <p className="text-neutral-300 mb-4 leading-relaxed">{card.emotionalDescription}</p>
-        <ul className="space-y-1.5">
+                <p className="text-neutral-300 mb-4 leading-relaxed line-clamp-3 md:line-clamp-none">{card.emotionalDescription}</p>
+                <ul className="hidden md:block space-y-1.5">
           {card.whySelected.map((reason) => (
             <li key={reason} className="text-sm text-neutral-400">✓ {reason}</li>
           ))}
