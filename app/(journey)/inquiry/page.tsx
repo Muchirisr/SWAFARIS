@@ -111,7 +111,7 @@ export default function InquiryPage() {
               />
               <span>
                 I agree that Swafaris may contact me about my journey and store my details for that purpose, as described in the{" "}
-                <Link href="/privacy" className="text-gold underline underline-offset-2">privacy policy</Link>.
+                                <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">privacy policy</Link>.
               </span>
             </label>
 
