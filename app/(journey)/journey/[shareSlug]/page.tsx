@@ -17,9 +17,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const blueprint = await getSharedJourney(shareSlug);
   if (!blueprint) return { title: "Journey Not Found — Swafaris" };
 
+  const title = `${blueprint.identityTitle} — A Swafaris Journey`;
   return {
-    title: `${blueprint.identityTitle} — A Swafaris Journey`,
+    title,
     description: blueprint.journeyTheme,
+    openGraph: { title, description: blueprint.journeyTheme },
   };
 }
 
