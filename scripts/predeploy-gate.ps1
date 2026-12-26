@@ -30,6 +30,7 @@ $steps = @(
       @{ n = "path pacing";               c = "npx tsx scripts/path-pacing-check.ts" },
       @{ n = "card prices";               c = "npx tsx scripts/card-price-check.ts" },
       @{ n = "retention purge";            c = "npx tsx scripts/retention-purge-check.ts" },
+      @{ n = "weather module";             c = "npx tsx scripts/weather-check.ts" },
   @{ n = "production build";          c = "npx next build" }
 )
 
