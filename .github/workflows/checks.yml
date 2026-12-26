@@ -41,3 +41,5 @@ jobs:
         run: npx tsx scripts/path-pacing-check.ts
       - name: Retention purge
         run: npx tsx scripts/retention-purge-check.ts
+      - name: Weather module
+        run: npx tsx scripts/weather-check.ts
