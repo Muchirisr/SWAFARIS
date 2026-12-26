@@ -109,6 +109,12 @@ export default function BlueprintPage() {
           <Link href="/timeline" className="gold-btn inline-block rounded-full px-8 py-4 font-medium">
             View Your Journey Timeline
           </Link>
+                    <p className="mt-5 text-sm text-neutral-400">
+            Ready now?{" "}
+            <Link href="/inquiry" className="text-gold underline underline-offset-4">
+              Enquire about this journey
+            </Link>
+          </p>
         </Container>
       </Section>
     </main>

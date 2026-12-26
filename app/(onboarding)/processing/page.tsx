@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useJourney, type GenerateResult } from "@/components/providers/JourneyProvider";
 import { Container } from "@/components/layout/Container";
+import { PROCESSING_STAGE_MS } from "@/lib/journey/pacing";
 
 const STAGES = [
   "Understanding your travel style...",
@@ -46,18 +47,24 @@ export default function ProcessingPage() {
     if (errored) return;
     if (stage >= STAGES.length - 1) {
       if (!blueprintReady) return;
-      const t = setTimeout(() => router.push("/reveal"), 1300);
+      const t = setTimeout(() => router.push("/reveal"), PROCESSING_STAGE_MS);
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => setStage((s) => s + 1), 1300);
+    const t = setTimeout(() => setStage((s) => s + 1), PROCESSING_STAGE_MS);
     return () => clearTimeout(t);
   }, [stage, blueprintReady, errored, router]);
+    // A tap moves on at once: straight to the reveal when the journey is ready, otherwise to the last line to wait there.
+  function skip() {
+    if (errored) return;
+    if (blueprintReady) router.push("/reveal");
+    else setStage(STAGES.length - 1);
+  }
 
   // Starts ivory like the questions, then fades to the dark of the reveal.
   const dark = stage >= 1 && !errored;
 
   return (
-    <main className="relative min-h-screen min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#fbf7ef]">
+    <main onClick={skip} className="relative min-h-screen min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#fbf7ef]">
       <div
         aria-hidden
         className={`absolute inset-0 wash transition-opacity duration-[1800ms] ease-in-out motion-reduce:transition-none ${
@@ -88,6 +95,16 @@ export default function ProcessingPage() {
           >
             {STAGES[stage]}
           </p>
+        )}
+                {blueprintReady && !errored && (
+          <button
+            type="button"
+            className={`mt-8 text-sm underline underline-offset-4 transition-colors duration-[1800ms] motion-reduce:transition-none ${
+              dark ? "text-neutral-400" : "text-[#1f4d3a]/70"
+            }`}
+          >
+            Continue
+          </button>
         )}
       </Container>
     </main>

@@ -8,6 +8,7 @@ import { NoJourney } from "@/components/journey/NoJourney";
 import type { JourneyBlueprint } from "@/types/journey";
 import { Container } from "@/components/layout/Container";
 import { PortraitLayer, PortraitToggle, useIdentityPortrait } from "@/components/journey/IdentityPortrait";
+import { atLeast, REVEAL_CONTENT_MS, REVEAL_LINE_ONE_MS } from "@/lib/journey/pacing";
 
 export default function RevealPage() {
   const { blueprint } = useJourney();
@@ -20,13 +21,14 @@ function Reveal({ data }: { data: JourneyBlueprint }) {
   const portrait = useIdentityPortrait(data.identitySlug);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStage(1), 2200);
-    const t2 = setTimeout(() => setStage(2), 4600);
+        // atLeast: a timer may only move forward, so it never pulls back a screen the traveler already skipped.
+    const t1 = setTimeout(() => setStage((s) => atLeast(s, 1)), REVEAL_LINE_ONE_MS);
+    const t2 = setTimeout(() => setStage((s) => atLeast(s, 2)), REVEAL_CONTENT_MS);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
   return (
-    <main className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden py-16">
+    <main onClick={() => setStage((s) => atLeast(s, 2))} className="relative min-h-screen min-h-[100dvh] bg-neutral-950 flex items-center justify-center overflow-hidden py-16">
       <div className="absolute inset-0">
         <PortraitLayer portrait={portrait} title="" sizes="100vw" fitClass="object-[50%_25%]" />
         <div className="absolute inset-0 bg-neutral-950/85" />
@@ -109,6 +111,9 @@ function Reveal({ data }: { data: JourneyBlueprint }) {
           )}
         </AnimatePresence>
       </Container>
+            {stage < 2 && (
+        <p className="absolute inset-x-0 bottom-8 z-10 text-center text-xs text-neutral-500">Tap to continue</p>
+      )}
     </main>
   );
 }
