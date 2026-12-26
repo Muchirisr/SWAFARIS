@@ -17,8 +17,6 @@
 
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const FROM_ADDRESS = process.env.LEAD_NOTIFICATION_FROM ?? "Swafaris Leads <onboarding@resend.dev>";
 
 export interface LeadNotificationInput {
@@ -37,6 +35,14 @@ export async function sendLeadNotification(lead: LeadNotificationInput): Promise
     return;
   }
 
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    // The client is created here, not at import time, so a missing key can
+    // never break a build (for example a Vercel Preview build).
+    console.error("RESEND_API_KEY is not set — skipping lead notification email.");
+    return;
+  }
+
   const lines = [
     `Name: ${lead.name}`,
     `Email: ${lead.email}`,
@@ -47,6 +53,7 @@ export async function sendLeadNotification(lead: LeadNotificationInput): Promise
   ].filter((line): line is string => line !== null);
 
   try {
+    const resend = new Resend(apiKey);
     await resend.emails.send({
       from: FROM_ADDRESS,
       to,
