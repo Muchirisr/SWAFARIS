@@ -1,6 +1,7 @@
 "use client";
 
 import { SafeImage } from "@/components/journey/shared/SafeImage";
+import { CardPrice } from "@/components/journey/shared/CardPrice";
 import { motion } from "framer-motion";
 import type { ExperienceCard as ExperienceCardType } from "@/types/journey";
 import { getLodgeImagePath } from "@/lib/utils/images";
@@ -37,7 +38,7 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       </div>
 
       <div className="p-6">
-        <p className="text-sm text-neutral-500 mb-4">{card.region}</p>
+        <p className="text-sm text-neutral-500 mb-4">{card.region}</p><CardPrice price={card.price} className="mb-4" />
                 <div className="hidden md:flex flex-wrap gap-2 mb-4">
           {card.tags.map((tag) => (
             <span key={tag} className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-neutral-400">{tag}</span>

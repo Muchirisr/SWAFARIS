@@ -1,6 +1,7 @@
 // components/journey/shared/ExperienceCardsGrid.tsx
 import Image from "next/image";
 import { getLodgeImagePath } from "@/lib/utils/images";
+import { CardPrice } from "@/components/journey/shared/CardPrice";
 import type { ExperienceCard } from "@/types/journey";
 
 export function ExperienceCardsGrid({ cards }: { cards: ExperienceCard[] }) {
@@ -24,7 +25,7 @@ export function ExperienceCardsGrid({ cards }: { cards: ExperienceCard[] }) {
               </div>
               <div className="p-6">
                 <p className="text-xs text-neutral-500">{card.region}</p>
-                <h3 className="mt-1 font-display text-xl text-neutral-50">{card.name}</h3>
+                <h3 className="mt-1 font-display text-xl text-neutral-50">{card.name}</h3><CardPrice price={card.price} className="mt-3" />
                 <p className="mt-3 text-sm text-neutral-300">{card.emotionalDescription}</p>
                 {card.tags.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">

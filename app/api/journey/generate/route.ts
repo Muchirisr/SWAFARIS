@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/client";
 import { buildJourneyBlueprint } from "@/lib/sre/buildBlueprint";
+import { loadCardPrices } from "@/lib/pricing/loadCardPrices";
 import { onboardingAnswersSchema } from "@/lib/validation/onboardingAnswers";
 import type { OnboardingAnswers } from "@/types/stm";
 import { checkRateLimit, clientKey } from "@/lib/security/rateLimit";
@@ -66,7 +67,13 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-
+  // Best-effort: add the checked price (verified lodges only) to each card. A failure here never blocks the journey.
+  // Prices are not saved with the blueprint: the shared page reads them fresh from the lodge.
+  const prices = await loadCardPrices(blueprint.experienceCards.map((card) => card.lodgeId));
+  blueprint = {
+    ...blueprint,
+    experienceCards: blueprint.experienceCards.map((card) => ({ ...card, price: prices.get(card.lodgeId) ?? null })),
+  };
   // Best-effort side path: saving is a bonus, not the point. A failure
   // here is logged, but the traveler still gets their blueprint.
   // The blueprint is nested inside the session create, so Prisma runs

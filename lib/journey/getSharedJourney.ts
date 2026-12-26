@@ -7,6 +7,7 @@
 
 import { prisma } from "@/lib/db/client";
 import { ACT_TITLES } from "@/lib/sre/buildBlueprint";
+import { cardPriceFromRow, type CardPriceRow } from "@/lib/pricing/cardPrice";
 import type {
   JourneyBlueprint,
   JourneyArchitectureStage,
@@ -50,7 +51,7 @@ export async function getSharedJourney(shareSlug: string): Promise<JourneyBluepr
     purpose: chapter.purpose,
     lodgeId: chapter.lodgeId,
   }));
-
+const today = new Date();
   const experienceCards: ExperienceCard[] = row.cards.map((card) => ({
     lodgeId: card.lodgeId,
     name: card.lodge.name,
@@ -60,6 +61,8 @@ export async function getSharedJourney(shareSlug: string): Promise<JourneyBluepr
     emotionalDescription: card.emotionalDescription,
     whySelected: card.whySelected,
     tier: card.tier as ExperienceCard["tier"],
+        // The lodge row is already loaded, so the checked price costs no extra query. Verified, fresh rates only.
+    price: cardPriceFromRow(card.lodge as unknown as CardPriceRow, today),
   }));
 
   return {

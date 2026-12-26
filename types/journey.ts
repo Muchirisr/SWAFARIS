@@ -22,7 +22,13 @@ export interface JourneyCompass {
   socialEnergy: string;       // e.g. "Private Escape"
   restoration: string;        // e.g. "Deep Renewal"
 }
-
+/** The price text on a lodge card. Words and dollar amounts only, never a score. Built by lib/pricing/cardPrice.ts, and
+ *  present only for a verified, fresh rate. */
+export interface CardPrice {
+  rangeText: string;          // e.g. "$748 – $1,150 per person, per night"
+  detailText: string | null;  // e.g. "Game package · varies by season"
+  noteText: string;           // e.g. "Indicative. Confirmed when you enquire."
+}
 /** One property presented as an Apple-style Experience Card. */
 export interface ExperienceCard {
   lodgeId: string;
@@ -33,6 +39,8 @@ export interface ExperienceCard {
   emotionalDescription: string; // e.g. "Here your journey reaches its defining moment..."
   whySelected: string[];        // e.g. ["Matches your desire for deep nature connection"]
   tier: CompatibilityTier;      // never a numeric score
+    /** Added after the blueprint is built (generate route, shared journey page). Absent when the rate is not verified. */
+  price?: CardPrice | null;
 }
 
 /** One chronological stop in the Journey Timeline (Screen 5). */
