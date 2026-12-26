@@ -1,0 +1,41 @@
+# Runs on every pull request. These checks need no database and no secrets.
+# The database steps of scripts/predeploy-gate.ps1 still run on Muchiri's machine,
+# and Vercel's preview build is the `next build` check.
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Placeholders so `prisma generate` can read the schema. Nothing connects to a database.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Budget bands
+        run: npx tsx scripts/budget-bands-check.ts
+      - name: Card prices
+        run: npx tsx scripts/card-price-check.ts
+      - name: Path pacing
+        run: npx tsx scripts/path-pacing-check.ts
