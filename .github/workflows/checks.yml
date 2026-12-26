@@ -39,3 +39,5 @@ jobs:
         run: npx tsx scripts/card-price-check.ts
       - name: Path pacing
         run: npx tsx scripts/path-pacing-check.ts
+      - name: Retention purge
+        run: npx tsx scripts/retention-purge-check.ts
