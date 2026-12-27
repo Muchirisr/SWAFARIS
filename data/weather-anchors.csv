@@ -4,7 +4,7 @@ zone_id,zone_name,anchor_place,latitude,longitude,source_url,precision_note,stat
 3,Nakuru (incl. Elementaita),Lake Nakuru National Park,-0.3667,36.0833,https://www.keybiodiversityareas.org/site/factsheet/6439,KBA central coordinates; Elementaita lodges sit roughly 30 km south-east and are not separately anchored,provisional
 4,Aberdare,Aberdare National Park,-0.4300,36.7325,https://en.wikipedia.org/wiki/Aberdare_National_Park,Wikipedia infobox; the park spans 1900 to 4001 m so a 9 km grid cell is only a rough guide,provisional
 5,Laikipia South,Nanyuki,0.0062,37.0739,https://www.geodatos.net/en/coordinates/kenya/nanyuki,Secondary aggregator (GeoNames-based); town centre not a lodge,provisional
-6,Laikipia North/West,,,,,No source found yet,REQUIRES_VERIFICATION
+6,Laikipia North/West,Nanyuki (shared with zone 5),0.0062,37.0739,https://www.geodatos.net/en/coordinates/kenya/nanyuki,Founder decision 2026-12-27 to use Nanyuki town; secondary aggregator source,provisional
 7,Samburu,Samburu National Reserve,0.6180,37.5300,https://en.wikipedia.org/wiki/Samburu_National_Reserve,Wikipedia infobox 0.61806N 37.53000E,provisional
 8,Mara East,Greater Mara (KBA centre),-1.3570,35.3070,https://www.keybiodiversityareas.org/site/factsheet/6440,KBA central point for the whole Greater Mara; not specific to the east,provisional
 9,Mara North/West,Mara Triangle,-1.4065,34.9065,https://www.wikipedia.org/wiki/Mara_Triangle,Wikipedia infobox; covers the south-west only. Mara North conservancy is not sourced separately,provisional
