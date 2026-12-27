@@ -48,3 +48,6 @@ Not in 3A: prices, availability, booking, scoring changes, and "nearby" experien
 1. **Types:** approve, change or trim the table.
 2. **Detail level:** one row per lodge and type (recommended; simple and honest), or a named programme per lodge ("Mara Plains guided walk")? The second is richer but needs more sourcing.
 3. **Candidate list:** go ahead with step 1 (a CSV only)?
+
+## Rate basis [approved 2026-12-27]
+`rate_basis` (free text, per lodge offering) says which published rate the "included" or "extra cost" label applies to, for example "Full Board Game Package". Blank means one basis for the lodge or not yet known. Staging files from Samburu onward carry the column; earlier regions are backfilled after PR #20 merges.
