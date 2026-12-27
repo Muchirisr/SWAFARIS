@@ -36,6 +36,9 @@ The vocabulary grows only when a lodge source mentions the experience. No experi
 | `conservation_experience` | Anti-poaching, research or rhino-project visit | approved 2026-12-27 |
 | `sleep_out` | Fly camping, star bed or tree-house night | approved 2026-12-27 |
 | `park_excursion` | Trip to a park attraction near the lodge (for example Mzima Springs) | approved 2026-12-27 |
+| `zip_line` | Zip-lining | approved 2026-12-27 |
+| `farm_visit` | Farm, dairy or flower farm visit, including cow milking | approved 2026-12-27 |
+| `yoga` | Yoga sessions | approved 2026-12-27 |
 
 Merge, rename or drop any. Kenya-wide experiences you know of that no lodge file mentions can be added later, with a source.
 
