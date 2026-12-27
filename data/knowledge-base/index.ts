@@ -69,7 +69,6 @@ import { severinSeaLodge } from "./coast/mombasa/severin-sea-lodge";
 import { prideinnFlamingoBeachResortSpa } from "./coast/mombasa/prideinn-flamingo-beach-resort-spa";
 import { hemingwaysWatamu } from "./coast/watamu/hemingways-watamu";
 import { ecoVillasWatamu } from "./coast/watamu/eco-villas-watamu";
-import { simbaWaKaleSuites } from "./coast/watamu/simba-wa-kale-suites";
 import { deltaDunes } from "./coast/malindi/delta-dunes";
 import { mandaBayIslandResort } from "./coast/lamu/manda-bay-island-resort";
 import { argyleGrandHotel } from "./nairobi/argyle-grand-hotel";
@@ -140,7 +139,6 @@ baobabBeachResortSpa,
   prideinnFlamingoBeachResortSpa,
   hemingwaysWatamu,
   ecoVillasWatamu,
-  simbaWaKaleSuites,
   deltaDunes,
   mandaBayIslandResort,
   argyleGrandHotel,

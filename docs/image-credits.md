@@ -1,4 +1,4 @@
-﻿# Image credits and licence register
+# Image credits and licence register
 
 Swafaris is a public repository, so every photo needs a recorded source and licence.
 Lodge and hotel website images need written permission from the owner before use.
@@ -62,7 +62,6 @@ Rows marked REQUIRES_VERIFICATION have not been filled yet.
 | sentrim-amboseli-lodge | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | severin-safari-camp | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | severin-sea-lodge-mombasa | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
-| simba-wa-kale-suites-watamu | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | sirai-house | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | soroi-larsens-camp | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | suyian-lodge | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
