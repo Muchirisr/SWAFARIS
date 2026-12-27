@@ -1,0 +1,162 @@
+lodge_id,term,source_field,source_text
+entim-mara-camp,swimming,operationalIntelligence.operationalLimitations[0],No swimming pool or air conditioning
+entim-mara-camp,swimming,narrative.negativeSignals[1],"No swimming pool, spa complex, or air-conditioned concrete suites."
+entim-mara-camp,swimming,recommendationNotes.doNotRecommendConditions[0],"The client expects luxury resort features like swimming pools, air conditioning, or paved walkways."
+entim-mara-camp,birding,pairings[1].rationale,Lower-intensity birding and landscape transition after high-intensity reserve game drives.
+zebra-plains-mara-camp,swimming,travelerMatches[1].reasoning,"Interconnected multi-room Family Villas, central swimming pool, twin campfire lounges, and high-energy atmosphere keep group morale high."
+zebra-plains-mara-camp,swimming,travelerMatches[1].supportingSignals[1],Central swimming pool
+enkorok-mara-camp,swimming,travelerMatches[0].reasoning,"Central swimming pool, flat walkable terrain, spacious mahogany deck tents, and welcoming staff."
+enkorok-mara-camp,swimming,travelerMatches[0].supportingSignals[0],Central swimming pool
+enkorok-mara-camp,swimming,narrative.overview,"Enkorok Mara Camp sits on a 30-acre private site along the Oloirignyisho River in the Siana borderlands, 2.5 km from the Maasai Mara's Oloolaimutia Gate — 22 canvas tents on mahogany platforms blending classic eco-tented style with a swimming pool and open-air sky-showers."
+enkorok-mara-camp,swimming,recommendationNotes.competitiveAdvantage,"Excellent price-to-quality ratio combining mahogany-decked canvas tents, sky-showers, a swimming pool, and rapid access to Oloolaimutia Gate."
+mara-intrepids,swimming,operationalIntelligence.operationalLimitations[2],Unheated outdoor swimming pool
+mara-intrepids,swimming,narrative.negativeSignals[3],Swimming pool can feel cold during overcast or cooler months
+mara-intrepids,kids club,recommendationNotes.competitiveAdvantage,Premier central position inside the Maasai Mara Reserve combined with Heritage Hotels' proven operational consistency and kids' club programming.
+entumoto-safari-camp,swimming,narrative.sensorySignature.visual[1],Zebras drinking at the edge of the turquoise swimming pool
+fairmont-mara-safari-club,swimming,travelerMatches[1].reasoning,"Highly secure, flat, boardwalk-connected layout paired with a large swimming pool, diverse culinary options, and continuous power provides a stress-free environment for parents and children."
+fairmont-mara-safari-club,swimming,travelerMatches[1].supportingSignals[1],Large swimming pool
+enchoro-wildlife-camp,swimming,travelerMatches[3].reasoning,"Unfenced terrain, torchlit night walks, drop-offs, and lack of child-friendly swimming facilities or gated security pose safety hazards for small children."
+enchoro-wildlife-camp,stargazing,narrative.positiveSignals[3],Minimal light pollution delivers exceptional stargazing around the evening campfire
+enchoro-wildlife-camp,swimming,narrative.expectationManagement,"It lacks luxury amenities like swimming pools, continuous 24/7 power, or high-end spa facilities."
+mara-olodare-camp,swimming,travelerMatches[4].reasoning,"Freezing night temperatures, unfenced natural thicket terrain, and lack of swimming or child-tailored services present operational challenges for parents with toddlers."
+amboseli-sopa-lodge,swimming,travelerMatches[0].reasoning,"Wide-open 200-acre secure garden grounds, 6 interconnecting cottage blocks, dual-queen bedding, and a massive swimming pool comfortably accommodate grandparents, parents, and children under safe conditions."
+amboseli-sopa-lodge,birding,travelerMatches[3].reasoning,The 200-acre mature botanical canopy provides an ideal environment for birdwatching and unhurried garden walks without leaving the lodge grounds.
+amboseli-sopa-lodge,birding,travelerMatches[3].supportingSignals[1],On-site birdwatching
+amboseli-sopa-lodge,swimming,narrative.positiveSignals[1],Large swimming pool and separate children's paddling pool provide central midday relaxation
+amboseli-sopa-lodge,birding,narrative.positiveSignals[3],Interior garden paths offer birding opportunities inside a secure perimeter
+kibo-safari-camp,swimming,travelerMatches[0].reasoning,"Flat, easy-to-navigate terrain, multi-bed tent configurations, a large swimming pool, and live cooking stations accommodate diverse age groups without logistical stress."
+kibo-safari-camp,swimming,travelerMatches[1].reasoning,"Delivers the classic 'canvas safari' look while retaining high-reliability resort infrastructure (swimming pool, hot showers, solar power, attentive service), lowering introductory safari anxiety."
+kibo-safari-camp,swimming,journeyIntelligence.emotionalTransitionRationale,"Eases travel fatigue through comfortable canvas living, swimming pool downtime, and iconic Kilimanjaro views, establishing a solid visual baseline before entering higher-exclusivity zones."
+kibo-safari-camp,swimming,narrative.bestUsedFor,"Families, first-time safari travelers, or groups seeking a high-value, reliable tented camp with direct Kilimanjaro views, a swimming pool, and quick access to Kimana Gate."
+kibo-safari-camp,swimming,narrative.overview,"Kibo Safari Camp is a high-capacity tented safari resort 2 km from Amboseli's Kimana Gate, balancing canvas tent romance with large-scale resort reliability, centered around stone-built public spaces, a large swimming pool, and a communal evening campfire."
+kibo-safari-camp,swimming,recommendationNotes.recommendConditions[0],"Family, first-time safari traveler, or group seeking a high-value, reliable tented camp with direct Kilimanjaro views, a swimming pool, and quick access to Kimana Gate."
+nyati-safari-camp,swimming,operationalIntelligence.operationalLimitations[1],Lack of a swimming pool or shaded spa infrastructure
+nyati-safari-camp,swimming,travelerMatches[0].mismatchConditions[0],"Must accept basic 3-star room styling, simple homestyle dining, and lack of a swimming pool"
+nyati-safari-camp,swimming,travelerMatches[1].mismatchConditions[0],Lack of dedicated kids' clubs or swimming facilities means parents must plan midday downtime activities
+nyati-safari-camp,swimming,travelerMatches[5].reasoning,"ONTOLOGY CORRECTION: source listed a non-canonical archetype (""The Deep Wellness Devotee""); mapped per founder confirmation — absence of swimming pools, air conditioning, dedicated spa facilities, or shaded quiet zones makes prolonged midday thermal recovery difficult."
+nyati-safari-camp,swimming,narrative.negativeSignals[1],No swimming pool or shaded wellness areas for escaping midday heat
+nyati-safari-camp,swimming,recommendationNotes.mainLimitation,"Basic 3-star room styling, lack of midday swimming/wellness facilities, and satellite TV in common areas."
+penety-amboseli-resort,swimming,travelerMatches[0].reasoning,"Kids' playground (trampolines/bouncing castles), large swimming pool, and spacious multi-bed setups provide excellent child engagement."
+hillcourt-resort-and-spa,swimming,narrative.overview,"The property departs from classic wilderness lodge aesthetics, opting instead for a clean, contemporary hotel architecture centered around a vibrant, heated outdoor swimming pool complex."
+sawela-capella-lodge,museum/heritage,narrative.hiddenGems[0],"Elementaita's absolute privacy advantage over heavily commercialized Lake Naivasha — as an uncrowded Ramsar World Heritage site, it delivers the same dramatic Rift Valley scenery with a tiny fraction of the tourist footprint."
+buraha-zenoni-hotel-and-resort,swimming,travelerMatches[1].reasoning,"Remapped to The Multi-Generational Legacy Family per founder confirmation, supported by highly affordable multi-bed setups, secure gated parking, a children's play area, and a swimming pool providing an effortless 1-night family transit hub."
+hotel-chambai-safari,swimming,operationalIntelligence.operationalLimitations[1],Absence of an on-site leisure swimming pool or large gardens
+hotel-chambai-safari,hiking/climbing,travelerMatches[1].reasoning,Highly economical price bracket ($45–$85/night) combined with 2-Bedroom Self-Catering Apartments allows budget splitting while retaining fast access to Hell's Gate cycling and Mount Longonot hikes.
+hotel-chambai-safari,swimming,travelerMatches[3].mismatchConditions[0],"Staircases require vigilant monitoring of toddlers, and there is no on-site swimming pool"
+hotel-chambai-safari,hiking/climbing,journeyIntelligence.emotionalTransitionRationale,"Focuses initial travel energy into high-exertion active adventures (cycling, trekking) while keeping budget overhead minimal."
+hotel-chambai-safari,swimming,narrative.lessSuitableFor,"The client is a honeymooner, high-net-worth safari traveler, or wilderness purist who demands open-canvas living, direct lake frontage, swimming pools, or wild animals on-site."
+hotel-chambai-safari,swimming,narrative.negativeSignals[1],Absence of leisure pool/spa: no swimming pool or expansive resort gardens for midday lounging
+hotel-chambai-safari,hiking/climbing,narrative.negativeSignals[2],No elevator access: multi-story building layout requires climbing internal stairs to reach upper rooms and apartments
+hotel-chambai-safari,swimming,narrative.expectationManagement,"It has no swimming pool, no direct lake frontage, and no elevator."
+enashipai-resort-and-spa,golf,pairsWellWith[2],Great Rift Valley Lodge & Golf Resort (experience contrast pairing)
+enashipai-resort-and-spa,swimming,travelerMatches[1].reasoning,"Secure, fully fenced estate with wide lawns, large swimming pools, family villas, and gentle boat safaris that engage children without physical strain."
+enashipai-resort-and-spa,museum/heritage,narrative.hiddenGems[0],"The Enashipai Maa Museum — Kenya's first privately registered Maasai museum, housed inside a repurposed historic farmhouse on the property, offering an intellectually rigorous, non-commercialized dive into Maasai history, beadwork, and societal architecture."
+enashipai-resort-and-spa,golf,pairings[2].pairedEntity,Great Rift Valley Lodge & Golf Resort
+enashipai-resort-and-spa,golf,pairings[2].rationale,For travelers seeking to pair active sporting/golf elements with Enashipai's wellness focus.
+elmer-resort-and-spa-naivasha,hiking/climbing,pairings[2].rationale,Active cycling and hiking before returning to Elmer for spa recovery.
+the-watch-tower-sanctuary-farm,hiking/climbing,pairings[2].rationale,"Active gorge hiking, cycling, or boat transfers, returning to the total isolation of the tower at dusk."
+aberdare-country-club,golf,travelerMatches[2].supportingSignals[1],"Swimming pool, tennis courts, golf facilities"
+aberdare-country-club,tennis,travelerMatches[2].supportingSignals[1],"Swimming pool, tennis courts, golf facilities"
+aberdare-country-club,swimming,travelerMatches[2].supportingSignals[1],"Swimming pool, tennis courts, golf facilities"
+aberdare-country-club,golf,travelerMatches[6].reasoning,"The slow, civilized, country club environment and soft activities (golf, tennis, gentle walking) fail to deliver high-adrenaline wilderness challenges or modern ultra-luxury flashiness."
+aberdare-country-club,tennis,travelerMatches[6].reasoning,"The slow, civilized, country club environment and soft activities (golf, tennis, gentle walking) fail to deliver high-adrenaline wilderness challenges or modern ultra-luxury flashiness."
+aberdare-country-club,golf,narrative.sensorySignature.auditory[2],Soft click of golf clubs
+treetops-lodge,museum/heritage,narrative.overview,The Treetops Lodge is an architectural anomaly and a living museum piece anchored in Aberdare National Park.
+rhino-watch-safari-lodge,swimming,travelerMatches[0].reasoning,"High-touch host care, multi-bed stone chalets, central swimming pool, flexible dining, and a short 10-minute drive to Solio Reserve eliminate long-drive fatigue for young children while guaranteeing high-impact wildlife sights."
+rhino-watch-safari-lodge,birding,narrative.hiddenGems[0],"Special interest versatility — a dedicated yoga/meditation pavilion, library, sunset deck, and specialized bird-watching veranda over the pond allow this property to be pitched as a holistic wellness or birding retreat alongside its rhino-tracking core, serving mixed-interest travel parties well."
+outspan-hotel-nyeri,hiking/climbing,pairsWellWith[0],Aberdare National Park (Fishing/Trekking Leg)
+outspan-hotel-nyeri,museum/heritage,travelerMatches[1].supportingSignals[0],Paxtu Cottage Museum (Baden-Powell's final home)
+outspan-hotel-nyeri,swimming,travelerMatches[2].reasoning,"Vast, safe enclosed lawns for children to run, swimming pool facilities, lawn games, and accessible price points make it a zero-stress family hub."
+outspan-hotel-nyeri,swimming,travelerMatches[2].supportingSignals[1],Swimming pool and lawn games
+outspan-hotel-nyeri,hiking/climbing,journeyIntelligence.recommendedPositionNote,"Founder resolved to Recovery, consistent with the doc's own framing as a ""dry out"" pad after Aberdare trekking/camping before the arid Samburu leg."
+outspan-hotel-nyeri,hiking/climbing,journeyIntelligence.whatShouldComeBefore,"Direct overland road arrival from Nairobi (2.5–3 hours) after an international flight, or high-altitude trekking/camping in Aberdare National Park."
+outspan-hotel-nyeri,hiking/climbing,narrative.whyChosen,"A historic 1927 colonial country hotel offering an accessible, value-tier recovery pad between intense highland trekking and arid northern reserves, anchored by a genuinely distinctive Scouting-history narrative."
+outspan-hotel-nyeri,hiking/climbing,narrative.journeyPositionNote,"Recovery — a warm, low-fatigue ""dry out"" stop after Aberdare highland trekking/camping, restoring comfort before the traveler moves into the hot, arid northern bush of Samburu."
+outspan-hotel-nyeri,museum/heritage,recommendationNotes.competitiveAdvantage,Unrivaled historical Scouting legacy (Paxtu Museum) combined with expansive 28-acre botanical gardens and a low-cost entry point for exploring the Central Highlands circuit.
+outspan-hotel-nyeri,museum/heritage,recommendationNotes.positioningSummary,"A historic, sprawling country estate at the edge of Nyeri town that serves as a tranquil, low-fatigue base for regional exploration and a living museum of early twentieth-century heritage."
+outspan-hotel-nyeri,hiking/climbing,pairings[0].rationale,"Excellent pairing for a split experience: days hiking to Karuru Falls or fly-fishing for trout in the national park, using Outspan as a warm, low-altitude base camp at night."
+bantu-africa-resort,swimming,travelerMatches[0].supportingSignals[1],Olympic-sized swimming pool
+bantu-africa-resort,swimming,narrative.sensorySignature.visual[1],Expansive Olympic swimming pool
+le-pristine-hotel,hiking/climbing,pairsWellWith[0],Aberdare National Park (waterfall trekking)
+le-pristine-hotel,hiking/climbing,journeyIntelligence.whatShouldComeBefore,"Physically demanding or high-stimulation legs (e.g., multi-day Aberdare range trekking, high-altitude hiking, or dusty vehicle safari circuits in Samburu or Solio)."
+le-pristine-hotel,hiking/climbing,pairings[0].rationale,Pairs high-altitude moorland waterfall trekking with therapeutic spa recovery and farm-to-table dining afterward.
+white-rhino-hotel,golf,ecosystem,"Highland urban / Central valley edge (inside the historical perimeter of Nyeri town, near Nyeri Golf Club and the Chania riverine valley)"
+white-rhino-hotel,golf,locationDetail,"Nyeri town center, adjacent to Nyeri Golf Club and the Chania riverine valley."
+white-rhino-hotel,kids club,travelerMatches[1].reasoning,"Fit: rare safari-circuit family infrastructure including an indoor kids' club, outdoor playground, nanny services, and safe manicured lawns for active children."
+white-rhino-hotel,kids club,travelerMatches[1].supportingSignals[0],Indoor kids' club and outdoor playground
+white-rhino-hotel,golf,narrative.positiveSignals[2],"Safe urban access to the Baden-Powell museum, Nyeri Golf Club, and smooth highway positioning"
+white-rhino-hotel,museum/heritage,narrative.positiveSignals[2],"Safe urban access to the Baden-Powell museum, Nyeri Golf Club, and smooth highway positioning"
+white-rhino-hotel,kids club,narrative.hiddenGems[0],"Rare urban-safari family infrastructure — while deep-bush luxury camps struggle to accommodate young children due to wildlife hazards and spatial limits, The White Rhino features an indoor kids' club, outdoor playgrounds, and nanny services, providing a secure play environment for multi-generatio..."
+white-rhino-hotel,hiking/climbing,pairings[2].rationale,Pairs high-altitude waterfall hikes in Aberdare with town-center dining and family amenities as a comfortable basecamp.
+voi-wildlife-lodge,swimming,travelerMatches[1].reasoning,"Outstanding utility for multi-generational groups and children, featuring open lawns, swimming pools, games, and spacious multi-bed superior rooms that mitigate safari fatigue."
+voi-wildlife-lodge,swimming,travelerMatches[1].supportingSignals[0],Three outdoor swimming pools
+voi-wildlife-lodge,swimming,narrative.sensorySignature.visual[1],Shimmering blue swimming pools
+villa-napaiyan,golf,narrative.positiveSignals[2],"On-site access to tennis courts, horseback riding, mini-golf, and a fitness center"
+villa-napaiyan,tennis,narrative.positiveSignals[2],"On-site access to tennis courts, horseback riding, mini-golf, and a fitness center"
+ol-pejeta-safari-cottages,photography,travelerMatches[3].mismatchConditions[0],Absence of high-tech studio facilities or built-in photography hides on the immediate cottage grounds
+lewa-wilderness,swimming,travelerMatches[0].reasoning,"Sprawling garden suites, diverse activities (horse riding, biplane, swimming pool, tracker dog visits), and warm hosted hospitality make it an ideal base for multi-generational bonding without safari monotony."
+loisaba-tented-camp,hiking/climbing,travelerMatches[2].supportingSignals[0],Camel trekking
+ol-malo,swimming,travelerMatches[0].supportingSignals[0],"Dedicated child-focused activities (camel riding, river swimming, craft workshops)"
+ol-malo,hiking/climbing,travelerMatches[1].supportingSignals[2],Rock climbing and fly-camping
+sirai-house,tennis,travelerMatches[1].reasoning,"ONTOLOGY CORRECTION: source listed the invented archetype 'The Bonded Cohort' paired to Multi-Generational Families & Groups; remapped to the real archetype The Milestone Celebrators, fully supported by the 6-suite private residential layout, private cinema, tennis court, heated pool, and flexibl..."
+sirai-house,tennis,travelerMatches[1].supportingSignals[1],"Private cinema, tennis court, heated pool"
+sirai-house,tennis,narrative.overview,"The estate features 6 luxurious private suites, a state-of-the-art cinema, a 25m heated lap pool, a spa hammam, a clay tennis court, and an underground climate-controlled wine cellar."
+laragai-house,tennis,travelerMatches[0].reasoning,"The 8-bedroom layout split across distinct wings allows multi-generational groups (grandparents, adult siblings, young children) to maintain absolute privacy while enjoying shared spaces like the pool house, clay tennis court, and grand drawing rooms."
+laragai-house,tennis,travelerMatches[0].supportingSignals[1],"Shared pool house, clay tennis court, and drawing rooms"
+laragai-house,tennis,narrative.overview,"Sensorially, the house is a texture-rich masterpiece: the smell of beeswax polish on heavy handmade furniture, the crackle of massive open stone hearths warming the high-ceilinged drawing rooms, and the soft crunch of a clay tennis court set against the backdrop of the African bush."
+laragai-house,tennis,narrative.sensorySignature.visual[2],Red clay of the private tennis court contrasted against dark green acacia canopy
+laragai-house,tennis,recommendationNotes.recommendConditions[1],"Client requires absolute privacy, total itinerary sovereignty, and active non-vehicular safaris (equestrian, tennis, mountain biking, helicoptering)"
+laragai-house,tennis,recommendationNotes.competitiveAdvantage,"Absolute spatial dominance and total schedule sovereignty combined with a 26-horse elite equestrian stable, private clay tennis court, and direct helipad deployment capabilities on a private escarpment."
+saruni-samburu,hiking/climbing,travelerMatches[1].reasoning,"Combines architectural design with high-yield activities like night game drives, tracking rare species, guided rock climbing, and stargazing via private conservancy access."
+saruni-samburu,stargazing,travelerMatches[1].reasoning,"Combines architectural design with high-yield activities like night game drives, tracking rare species, guided rock climbing, and stargazing via private conservancy access."
+saruni-samburu,hiking/climbing,travelerMatches[1].supportingSignals[1],Guided rock climbing
+saruni-samburu,stargazing,narrative.hiddenGems[0],"The upper pool deck functions as a stargazing platform at night, completely free from light pollution."
+ashnil-samburu-camp,swimming,travelerMatches[0].reasoning,"Level, paved pathways allow older grandparents to navigate easily, while the central swimming pool and constant riverfront elephant sightings keep children entertained without long vehicle drives."
+ashnil-samburu-camp,swimming,travelerMatches[0].supportingSignals[1],Central swimming pool
+ashnil-samburu-camp,swimming,narrative.overview,"Featuring hexagonal canvas tents on raised wooden platforms, paved access pathways, and a central riverfront swimming pool, it offers an accessible, highly visual safari base."
+ashnil-samburu-camp,swimming,narrative.hiddenGems[0],The central swimming pool overlooks the Ewaso Nyiro riverbed directly.
+ashnil-samburu-camp,swimming,recommendationNotes.competitiveAdvantage,"Premier riverfront position in Buffalo Springs combined with full resort amenities (swimming pool, paved paths, 30-tent capacity) at an accessible mid-range price point."
+soroi-larsens-camp,photography,narrative.whyChosen,"An elegant, riverfront boutique camp offering glass-fronted architecture, star-bed plunge suites, and a dedicated photography hide, positioned as a restorative mid-circuit luxury reset."
+soroi-larsens-camp,photography,recommendationNotes.competitiveAdvantage,"Unrivaled prime location on the Samburu side of the Ewaso Nyiro River combined with glass-fronted tent architecture, private photographic hide, star beds, and a la carte culinary flexibilities."
+almanara-luxury-boutique-hotel-diani,swimming,travelerMatches[3].mismatchConditions[0],Unfenced villa swimming pools require continuous adult supervision for young toddlers
+diani-sea-resort-diani,golf,travelerMatches[2].reasoning,"The central pool, swim-up bar, sports grounds (tennis, squash, mini-golf), and open-air dining pavilions create a lively, communal environment for sharing travel experiences."
+diani-sea-resort-diani,tennis,travelerMatches[2].reasoning,"The central pool, swim-up bar, sports grounds (tennis, squash, mini-golf), and open-air dining pavilions create a lively, communal environment for sharing travel experiences."
+diani-sea-resort-diani,swimming,narrative.overview,"Architecturally, it features an open, Mediterranean-tropical design with tiled walkways, open-air dining pavilions, and a large central swimming pool."
+diani-sea-resort-diani,swimming,narrative.sensorySignature.visual[1],Turquoise swimming pool waters
+baobab-beach-resort-spa-diani,kids club,travelerMatches[0].reasoning,"Parents can relax knowing all-inclusive dining is taken care of, while children are engaged by the Rafiki Kids Club, sports facilities, and cascading pools."
+baobab-beach-resort-spa-diani,kids club,travelerMatches[0].supportingSignals[1],Dedicated Rafiki Kids Club
+baobab-beach-resort-spa-diani,tennis,travelerMatches[2].reasoning,"Provides a high-energy, amenity-dense environment with an iconic multi-tier cascading pool, specialty à la carte venues (Marhaba and Tangezi), tennis courts, and vibrant social lounges."
+galu-ecolodge-diani,museum/heritage,nearestGate,"N/A (coastal beachfront); nearest cultural heritage site gate is Kaya Kinondo Sacred Forest, 3.1km"
+papillon-lagoon-reef-hotel-diani,hiking/climbing,pairings[1].rationale,"Located an hour's drive inland, a day-trip safari excursion to Shimba Hills breaks up the beach-club routine with lush tropical forest, Sable antelope tracking, and Sheldrick Falls hiking."
+severin-sea-lodge-mombasa,swimming,operationalIntelligence.seasonalAccessibility,"Open year-round; ocean swimming is tide-dependent — low tide exposes the inner reef flat, high tide brings full shore swimming"
+severin-sea-lodge-mombasa,swimming,narrative.expectationManagement,"Inform guests about the public nature of Bamburi Beach beyond the resort boundary, the active monkey population in outdoor dining areas, and the tide-dependent nature of direct shore ocean swimming."
+prideinn-flamingo-beach-resort-spa-mombasa,swimming,operationalIntelligence.seasonalAccessibility,"Open year-round; ocean entry and swimming are tide-dependent — low tide exposes the inner reef flat, high tide allows direct water entry"
+prideinn-flamingo-beach-resort-spa-mombasa,swimming,narrative.overview,"The property is designed around its multi-tiered ""Blue Lagoon"" swimming pool, which winds like a river through palm gardens."
+hemingways-watamu-watamu,swimming,operationalIntelligence.operationalLimitations[1],Tidal dependence for ocean swimming
+hemingways-watamu-watamu,swimming,travelerMatches[3].mismatchConditions[0],High tide cycles dictate direct-from-shore swimming windows
+hemingways-watamu-watamu,swimming,narrative.negativeSignals[2],"Tidal Dynamics for Ocean Swimming — significant tidal drops expose coral shallows at low tide, requiring guests to time swimming around tide charts or use the two pools"
+hemingways-watamu-watamu,swimming,narrative.expectationManagement,"Additionally, guests should understand that ocean swimming is dictated by marine park tides, though the property's two large swimming pools provide continuous swimming options."
+hemingways-watamu-watamu,swimming,recommendationNotes.mainLimitation,Evening dress code restrictions and low-tide ocean swimming limits.
+eco-villas-watamu-watamu,swimming,accommodationStyle,"Independent, white-walled coastal bungalows arranged symmetrically around a central swimming pool, featuring rustic eco-luxury finishes and palm-thatched architectural accents"
+eco-villas-watamu-watamu,museum/heritage,travelerMatches[3].reasoning,"Unbeatable strategic positioning halfway between Arabuko Sokoke Forest, Gede Ruins, and Mida Creek — allowing rapid cultural and ecological access without paying resort overhead."
+eco-villas-watamu-watamu,museum/heritage,travelerMatches[3].supportingSignals[1],"Equidistant to forest, ruins, and creek"
+eco-villas-watamu-watamu,birding,narrative.hiddenGems[0],"Equidistant positioning between sea and forest — effortless early morning birdwatching or elephant tracking in Arabuko Sokoke Forest, afternoons at the 12th-century Gede Ruins, and late-afternoon dhow cruises on Mida Creek, all while bypassing coastal resort traffic"
+eco-villas-watamu-watamu,museum/heritage,narrative.hiddenGems[0],"Equidistant positioning between sea and forest — effortless early morning birdwatching or elephant tracking in Arabuko Sokoke Forest, afternoons at the 12th-century Gede Ruins, and late-afternoon dhow cruises on Mida Creek, all while bypassing coastal resort traffic"
+eco-villas-watamu-watamu,museum/heritage,recommendationNotes.competitiveAdvantage,"Complete insulation from coastal resort noise combined with unmatched, maternal family hospitality and prime positioning for forest, ruins, and creek excursions."
+eco-villas-watamu-watamu,birding,pairings[1].rationale,"Use Eco Villas as an active base for forest birdwatching, butterfly sanctuary visits, historical exploration at Gede Ruins, and dhow sailing."
+eco-villas-watamu-watamu,museum/heritage,pairings[1].rationale,"Use Eco Villas as an active base for forest birdwatching, butterfly sanctuary visits, historical exploration at Gede Ruins, and dhow sailing."
+eco-villas-watamu-watamu,hiking/climbing,pairings[2].rationale,"Pair 2 nights at Eco Villas Watamu (deep rest, reading, forest hiking, Gede Ruins) with 3 nights at Hemingways Watamu, absorbing quiet inland culture before graduating to front-row 5-star ocean luxury."
+eco-villas-watamu-watamu,museum/heritage,pairings[2].rationale,"Pair 2 nights at Eco Villas Watamu (deep rest, reading, forest hiking, Gede Ruins) with 3 nights at Hemingways Watamu, absorbing quiet inland culture before graduating to front-row 5-star ocean luxury."
+delta-dunes-malindi,hiking/climbing,accessibilityNotes,"Situated atop shifting coastal sand dunes; navigating between the main mess area, top lounge, and open-fronted cottages requires climbing steep, uneven stairs cut directly into sand."
+delta-dunes-malindi,hiking/climbing,operationalIntelligence.operationalLimitations[2],High physical stair-climbing demands
+delta-dunes-malindi,hiking/climbing,travelerMatches[0].reasoning,"The combination of sand-yachting, wakeboarding, river boat tracking, dune climbing, and foot-safaris delivers high sensory reward."
+delta-dunes-malindi,swimming,narrative.lessSuitableFor,"Travelers with limited mobility, families with young children, or clients requiring sealed air-conditioned suites, formal luxury amenities, and calm, resort-style swimming coves."
+delta-dunes-malindi,birding,narrative.positiveSignals[3],"Versatile Water Sports — seamless transition between calm river activities (kayaking, birding cruises) and ocean sports (wakeboarding, sand-yachting)"
+delta-dunes-malindi,hiking/climbing,narrative.negativeSignals[0],Steep Dune Stair Climbing — demands physical effort to navigate shifting sand paths and stairs in tropical heat
+delta-dunes-malindi,swimming,recommendationNotes.doNotRecommendConditions[2],"Clients requiring sealed air-conditioned suites, formal luxury amenities, or calm, resort-style swimming coves"
+manda-bay-island-resort-lamu,museum/heritage,narrative.positiveSignals[1],"Bush-and-Beach Dual Ecosystem — rare integration allowing afternoon game drives across dunes to spot buffalo and ancient ruins, followed by oceanfront lobster dinners"
+argyle-grand-hotel-nairobi,swimming,travelerMatches[2].reasoning,"Stress-free transfers, family room configurations, full-sized swimming pool, and predictable international dining remove logistical friction for multi-generational groups."
+argyle-grand-hotel-nairobi,swimming,travelerMatches[2].supportingSignals[2],Full-sized swimming pool
+tamarind-tree-hotel-nairobi,swimming,travelerMatches[1].reasoning,"Heated outdoor swimming pool, spacious suite configurations, early breakfast service, and high perimeter security make it a stress-free launchpad for family safari itineraries."
+tamarind-tree-hotel-nairobi,swimming,narrative.overview,"The sensory experience is characterized by the aroma of freshly brewed Kenyan espresso from the Tamambo coffee bar, the crisp click of soundproof glass sealing out the city, and the comforting radiance of its expansive heated swimming pool."
+tamarind-tree-hotel-nairobi,swimming,narrative.positiveSignals[2],The Outdoor Heated Pool Hub — actively heated swimming pool offers guests physical recovery and relaxation after long flights
