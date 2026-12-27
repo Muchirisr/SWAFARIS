@@ -25,22 +25,25 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "bush_meal", re: /\bbush (?:breakfasts?|dinners?|lunch(?:es)?|brunch(?:es)?)\b|\bsundowners?\b|\bchampagne breakfasts?\b/i },
   { code: "quad_biking", re: /\bquad[- ]?bik(?:e|es|ing)\b/i },
   { code: "spa_wellness", re: /\bmassages?\b|\byoga\b|\bspa (?:treatments?|therapies|therapy|centre|center|menu|services?)\b|\bwellness (?:centre|center|programmes?|programs?)\b/i },
+  { code: "swimming", re: /\bswimming\b/i },
+  { code: "hiking", re: /\bhik(?:e|es|ing)\b|\bclimbing\b|\btrekking\b/i },
+  { code: "golf", re: /\bgolf\b/i },
+  { code: "tennis", re: /\btennis\b/i },
+  { code: "birding", re: /\bbird ?watching\b|\bbirding\b/i },
+  { code: "heritage_visit", re: /\bmuseums?\b|\bheritage (?:site|tour)\b|\bgedi\b|\bruins\b/i },
+  { code: "kids_programme", re: /\bkids'? club\b|\bchildren'?s (?:club|programme|program)\b/i },
+  { code: "stargazing", re: /\bstar-?gazing\b|\bastronomy\b/i },
+  { code: "photography", re: /\bphotograph(?:y|ic) (?:safari|tour|workshop|hide)\b|\bphoto(?:graphy)? hides?\b/i },
 ];
 
-// Words that look like experiences but are NOT in the approved vocabulary. Reported, never added.
+// Facilities are on-site amenities rather than outings. Kept as types (founder: "they're all activities") but labelled.
+const FACILITY = new Set(["swimming", "golf", "tennis", "kids_programme", "spa_wellness"]);
+
+// Words not in the vocabulary. Reported, never added. (Those the founder accepted on 2026-12-27 moved into TYPES.)
 const UNMAPPED: Array<{ term: string; re: RegExp }> = [
   { term: "balloon", re: /\bballoon(?:s|ing)?\b/i },
   { term: "cultural visit", re: /\b(?:cultural|village|manyatta|community) (?:visits?|tours?|experiences?)\b|\bmaasai (?:village|manyatta)\b/i },
-  { term: "birding", re: /\bbird ?watching\b|\bbirding\b/i },
   { term: "cooking class", re: /\bcooking (?:class(?:es)?|demonstrations?|lessons?)\b/i },
-  { term: "photography", re: /\bphotograph(?:y|ic) (?:safari|tour|workshop|hide)\b|\bphoto(?:graphy)? hides?\b/i },
-  { term: "golf", re: /\bgolf\b/i },
-  { term: "tennis", re: /\btennis\b/i },
-  { term: "swimming", re: /\bswimming\b/i },
-  { term: "hiking/climbing", re: /\bhik(?:e|es|ing)\b|\bclimbing\b|\btrekking\b/i },
-  { term: "stargazing", re: /\bstar-?gazing\b|\bastronomy\b/i },
-  { term: "museum/heritage", re: /\bmuseums?\b|\bheritage (?:site|tour)\b|\bgedi\b|\bruins\b/i },
-  { term: "kids club", re: /\bkids'? club\b|\bchildren'?s (?:club|programme|program)\b/i },
   { term: "conservation talk", re: /\bconservation (?:talk|programme|program|experience|project)\b/i },
 ];
 
@@ -101,7 +104,7 @@ for (const l of knowledgeBaseLodges as Array<Record<string, unknown>>) {
   walk(l, "", id, region);
 }
 
-const rows: string[] = ["lodge_id,region,type_code,matched_text,programme_name_as_written,applies_to,confidence,possible_denial,source_field,source_text,offering_mode,status"];
+const rows: string[] = ["lodge_id,region,type_code,matched_text,programme_name_as_written,kind,applies_to,confidence,possible_denial,source_field,source_text,offering_mode,status"];
 const unmapped: string[] = ["lodge_id,term,source_field,source_text"];
 const perType = new Map<string, number>();
 const perApplies = new Map<string, number>();
@@ -125,7 +128,7 @@ for (const h of hits) {
     if (ap === "at_lodge" || ap === "match_reasoning") lodgesAtLodge.add(h.lodge);
     perType.set(t.code, (perType.get(t.code) ?? 0) + 1);
     lodgesWithAny.add(h.lodge);
-    rows.push([h.lodge, h.region, t.code, m[0], programmeName(h.text, m[0]), appliesTo(h.field), conf, denial ? "yes" : "no", h.field,
+    rows.push([h.lodge, h.region, t.code, m[0], programmeName(h.text, m[0]), FACILITY.has(t.code) ? "facility" : "activity", appliesTo(h.field), conf, denial ? "yes" : "no", h.field,
       h.text.length > 420 ? h.text.slice(0, 417) + "..." : h.text, "unknown", "provisional"].map(csv).join(","));
   }
   for (const u of UNMAPPED) {
