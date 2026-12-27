@@ -29,6 +29,12 @@ The vocabulary grows only when a lodge source mentions the experience. No experi
 | `bush_meal` | Bush breakfast, bush dinner, sundowner | yes |
 | `quad_biking` | Quad biking | once |
 | `spa_wellness` | Spa and wellness | words too common to count; needs a manual look |
+| `balloon_flight` | Hot-air balloon flight | approved 2026-12-27 |
+| `cultural_visit` | Village, manyatta or community visit | approved 2026-12-27 |
+| `lodge_wildlife_viewing` | Waterhole, salt lick or hide viewed from the lodge | approved 2026-12-27 |
+| `conservation_talk` | Talk at a research station or conservation programme | approved 2026-12-27 |
+| `conservation_experience` | Anti-poaching, research or rhino-project visit | approved 2026-12-27 |
+| `sleep_out` | Fly camping, star bed or tree-house night | approved 2026-12-27 |
 
 Merge, rename or drop any. Kenya-wide experiences you know of that no lodge file mentions can be added later, with a source.
 
