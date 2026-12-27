@@ -250,7 +250,6 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   "papillon-lagoon-reef-hotel-diani": { zone: 13 },
   // Coast North (14)
   "eco-villas-watamu-watamu": { zone: 14 }, "hemingways-watamu-watamu": { zone: 14 },
-  "simba-wa-kale-suites-watamu": { zone: 14 }, // moved from Coast South (founder-approved)
   "prideinn-flamingo-beach-resort-spa-mombasa": { zone: 14, requiresVerification: V },
   "severin-sea-lodge-mombasa": { zone: 14, requiresVerification: V },
   "travellers-beach-hotel-spa-mombasa": { zone: 14, requiresVerification: V },
