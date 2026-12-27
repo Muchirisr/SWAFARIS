@@ -39,6 +39,7 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "conservation_talk", re: /\bconservation (?:talk|programme|program)\b/i },
   { code: "conservation_experience", re: /\bconservation (?:experience|project)\b|\banti-?poaching\b/i },
   { code: "lodge_wildlife_viewing", re: /\bwater ?holes?\b|\bsalt licks?\b|\bviewing (?:hide|deck|platform)\b/i },
+  { code: "park_excursion", re: /\bmzima springs\b|\bpoacher'?s lookout\b/i },
   { code: "sleep_out", re: /\bsleep-?outs?\b|\bfly camping\b|\bstar ?beds?\b/i },
 ];
 
