@@ -2,7 +2,7 @@
 // No network, no database. Checks the weather module against a saved sample.
 import { readFileSync } from "node:fs";
 import { WeatherClient, MAX_STALE_MS } from "@/lib/weather/client";
-import { WEATHER_ANCHORS } from "@/lib/weather/anchors";
+import { WEATHER_ANCHORS, WEATHER_LODGE_OVERRIDES } from "@/lib/weather/anchors";
 import { ATTRIBUTION, buildUrl, parseCompact, truncate4, userAgent } from "@/lib/weather/met";
 
 let failed = 0;
@@ -31,8 +31,8 @@ check("attribution has credit, licence link and a changes note",
 // --- anchors
 const ids = Object.keys(WEATHER_ANCHORS).map(Number);
 check("15 zones present", ids.length === 15 && ids.every((n) => n >= 1 && n <= 15));
-check("zone 6 is marked unverified", WEATHER_ANCHORS[6] === null);
-check("every other anchor is in Kenya and has 4 decimals at most", ids.filter((n) => n !== 6).every((n) => {
+check("zone 6 uses the Nanyuki point, same as zone 5", WEATHER_ANCHORS[6]!.latitude === WEATHER_ANCHORS[5]!.latitude && WEATHER_ANCHORS[6]!.longitude === WEATHER_ANCHORS[5]!.longitude);
+check("every other anchor is in Kenya and has 4 decimals at most", ids.every((n) => {
   const a = WEATHER_ANCHORS[n]!;
   return a.latitude > -5 && a.latitude < 5 && a.longitude > 33 && a.longitude < 42 &&
     truncate4(a.latitude) === a.latitude && truncate4(a.longitude) === a.longitude && a.sourceUrl.startsWith("https://");
@@ -42,9 +42,17 @@ check("csv has 15 rows", csv.length === 15);
 check("csv coordinates match the code", csv.every((line) => {
   const c = line.split(",");
   const a = WEATHER_ANCHORS[Number(c[0])];
-  if (!a) return c[7] === "REQUIRES_VERIFICATION" && c[3] === "";
+  if (!a) return false;
   return Number(c[3]) === a.latitude && Number(c[4]) === a.longitude;
 }));
+
+const ov = readFileSync("data/weather-lodge-overrides.csv", "utf8").trim().split("\n").slice(1);
+check("override csv matches the code", ov.length === Object.keys(WEATHER_LODGE_OVERRIDES).length && ov.every((line) => {
+  const c = line.split(",");
+  const a = WEATHER_LODGE_OVERRIDES[c[0]];
+  return !!a && Number(c[3]) === a.latitude && Number(c[4]) === a.longitude && Number(c[1]) === a.zoneId;
+}));
+check("override points are far from the zone 14 Watamu point", Object.values(WEATHER_LODGE_OVERRIDES).every((a) => Math.abs(a.latitude - WEATHER_ANCHORS[14]!.latitude) > 0.5));
 
 // --- parsing
 const p = parseCompact(sample)!;
@@ -158,10 +166,11 @@ const clock = () => now;
 {
   const net = fakeNet([{ status: 200 }]);
   const w = new WeatherClient({ fetchImpl: net.fetchImpl, now: clock, warn: quiet });
-  const r6 = await w.forZone(6);
   const r99 = await w.forZone(99);
-  check("zone 6 makes no request and says it needs verification", r6.status === "unavailable" && r6.reason === "anchor-needs-verification" && net.calls.length === 0);
   check("unknown zone makes no request", r99.status === "unavailable" && r99.reason === "no-anchor" && net.calls.length === 0);
+  await w.forLodge("severin-sea-lodge-mombasa", 14);
+  await w.forLodge("hemingways-watamu-watamu", 14);
+  check("a Mombasa lodge and a Watamu lodge ask for different points", net.calls.length === 2 && net.calls[0].url !== net.calls[1].url && net.calls[0].url.includes("lat=-4.0000"));
 }
 
 }
