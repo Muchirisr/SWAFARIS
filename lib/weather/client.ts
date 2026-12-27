@@ -2,8 +2,8 @@
 // Fetch + cache for MET. Server use only. The network and the clock are injected
 // so the tests never touch the internet.
 import { ATTRIBUTION, buildUrl, parseCompact, userAgent, type ParsedForecast } from "./met";
-import { WEATHER_ANCHORS } from "./anchors";
-import type { WeatherResult } from "./types";
+import { WEATHER_ANCHORS, WEATHER_LODGE_OVERRIDES } from "./anchors";
+import type { WeatherAnchor, WeatherResult } from "./types";
 
 type FetchLike = (url: string, init: { headers: Record<string, string>; signal?: AbortSignal }) => Promise<{
   status: number;
@@ -38,6 +38,16 @@ export class WeatherClient {
     if (!(zoneId in WEATHER_ANCHORS)) return { status: "unavailable", reason: "no-anchor" };
     const anchor = WEATHER_ANCHORS[zoneId];
     if (!anchor) return { status: "unavailable", reason: "anchor-needs-verification" };
+    return this.forAnchor(anchor);
+  }
+
+  /** A lodge may have its own weather point; otherwise its JSE zone's point is used. */
+  async forLodge(lodgeId: string, zoneId: number): Promise<WeatherResult> {
+    const own = WEATHER_LODGE_OVERRIDES[lodgeId];
+    return own ? this.forAnchor(own) : this.forZone(zoneId);
+  }
+
+  private async forAnchor(anchor: WeatherAnchor): Promise<WeatherResult> {
 
     const url = buildUrl(anchor.latitude, anchor.longitude);
     const meta = { zoneId: anchor.zoneId, zoneName: anchor.zoneName, place: anchor.place, status: anchor.status };
@@ -112,5 +122,12 @@ let shared: WeatherClient | null = null;
 export async function getWeatherForZone(zoneId: number): Promise<WeatherResult> {
   shared ??= new WeatherClient();
   try { return await shared.forZone(zoneId); }
+  catch { return { status: "unavailable", reason: "bad-response" }; }
+}
+
+/** Same as getWeatherForZone, with the lodge's own point when it has one. Never throws. */
+export async function getWeatherForLodge(lodgeId: string, zoneId: number): Promise<WeatherResult> {
+  shared ??= new WeatherClient();
+  try { return await shared.forLodge(lodgeId, zoneId); }
   catch { return { status: "unavailable", reason: "bad-response" }; }
 }

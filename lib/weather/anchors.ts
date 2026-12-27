@@ -2,7 +2,7 @@
 // One weather point per JSE zone. Lodges have no coordinates in the schema, and MET's
 // model grid outside the Nordic area is about 9 km, so one point per zone is enough
 // for a first version. Every value is traced in data/weather-anchors.csv.
-// Zone 6 has no sourced point yet, so it returns "anchor-needs-verification".
+// Zone 6 shares the Nanyuki point with zone 5 by the founder's decision.
 import type { WeatherAnchor } from "./types";
 
 const A = (
@@ -16,7 +16,7 @@ export const WEATHER_ANCHORS: Record<number, WeatherAnchor | null> = {
   3: A(3, "Nakuru (incl. Elementaita)", "Lake Nakuru National Park", -0.3667, 36.0833, "https://www.keybiodiversityareas.org/site/factsheet/6439"),
   4: A(4, "Aberdare", "Aberdare National Park", -0.43, 36.7325, "https://en.wikipedia.org/wiki/Aberdare_National_Park"),
   5: A(5, "Laikipia South", "Nanyuki", 0.0062, 37.0739, "https://www.geodatos.net/en/coordinates/kenya/nanyuki"),
-  6: null, // REQUIRES_VERIFICATION: Laikipia North/West has no sourced point yet.
+  6: A(6, "Laikipia North/West", "Nanyuki (shared with zone 5, founder decision 2026-12-27)", 0.0062, 37.0739, "https://www.geodatos.net/en/coordinates/kenya/nanyuki"),
   7: A(7, "Samburu", "Samburu National Reserve", 0.618, 37.53, "https://en.wikipedia.org/wiki/Samburu_National_Reserve"),
   8: A(8, "Mara East", "Greater Mara (KBA centre)", -1.357, 35.307, "https://www.keybiodiversityareas.org/site/factsheet/6440"),
   9: A(9, "Mara North/West", "Mara Triangle", -1.4065, 34.9065, "https://www.wikipedia.org/wiki/Mara_Triangle"),
@@ -26,4 +26,16 @@ export const WEATHER_ANCHORS: Record<number, WeatherAnchor | null> = {
   13: A(13, "Coast South", "Diani Beach", -4.3222, 39.575, "https://en.wikipedia.org/wiki/Diani_Beach"),
   14: A(14, "Coast North", "Watamu", -3.3533, 40.0209, "https://www.geodatos.net/en/coordinates/kenya/watamu"),
   15: A(15, "Mara Central", "Maasai Mara National Reserve", -1.49, 35.1438, "https://en.wikipedia.org/wiki/Masai_Mara"),
+};
+
+/**
+ * Weather-only exceptions by lodge id. Zone 14 (JSE) holds Watamu and three Mombasa north-coast
+ * hotels about 100 km apart. The JSE zone map is a locked engine file, so the split is made here
+ * and affects weather only. Traced in data/weather-lodge-overrides.csv.
+ */
+const BAMBURI = A(14, "Coast North", "Bamburi (Mombasa north coast)", -4.0, 39.717, "https://en.wikipedia.org/wiki/Bamburi");
+export const WEATHER_LODGE_OVERRIDES: Record<string, WeatherAnchor> = {
+  "prideinn-flamingo-beach-resort-spa-mombasa": BAMBURI,
+  "severin-sea-lodge-mombasa": BAMBURI,
+  "travellers-beach-hotel-spa-mombasa": BAMBURI,
 };
