@@ -34,6 +34,12 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "kids_programme", re: /\bkids'? club\b|\bchildren'?s (?:club|programme|program)\b/i },
   { code: "stargazing", re: /\bstar-?gazing\b|\bastronomy\b/i },
   { code: "photography", re: /\bphotograph(?:y|ic) (?:safari|tour|workshop|hide)\b|\bphoto(?:graphy)? hides?\b/i },
+  { code: "balloon_flight", re: /\bballoon(?:s|ing)?\b/i },
+  { code: "cultural_visit", re: /\b(?:cultural|village|manyatta|community) (?:visits?|tours?|experiences?)\b|\bmaasai (?:village|manyatta)\b/i },
+  { code: "conservation_talk", re: /\bconservation (?:talk|programme|program)\b/i },
+  { code: "conservation_experience", re: /\bconservation (?:experience|project)\b|\banti-?poaching\b/i },
+  { code: "lodge_wildlife_viewing", re: /\bwater ?holes?\b|\bsalt licks?\b|\bviewing (?:hide|deck|platform)\b/i },
+  { code: "sleep_out", re: /\bsleep-?outs?\b|\bfly camping\b|\bstar ?beds?\b/i },
 ];
 
 // Facilities are on-site amenities rather than outings. Kept as types (founder: "they're all activities") but labelled.
@@ -41,10 +47,7 @@ const FACILITY = new Set(["swimming", "golf", "tennis", "kids_programme", "spa_w
 
 // Words not in the vocabulary. Reported, never added. (Those the founder accepted on 2026-12-27 moved into TYPES.)
 const UNMAPPED: Array<{ term: string; re: RegExp }> = [
-  { term: "balloon", re: /\bballoon(?:s|ing)?\b/i },
-  { term: "cultural visit", re: /\b(?:cultural|village|manyatta|community) (?:visits?|tours?|experiences?)\b|\bmaasai (?:village|manyatta)\b/i },
   { term: "cooking class", re: /\bcooking (?:class(?:es)?|demonstrations?|lessons?)\b/i },
-  { term: "conservation talk", re: /\bconservation (?:talk|programme|program|experience|project)\b/i },
 ];
 
 // Where the sentence sits decides what it can mean. Partner-place and transfer text is NOT an offering at the lodge.
