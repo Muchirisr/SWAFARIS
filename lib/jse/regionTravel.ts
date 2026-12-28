@@ -285,9 +285,13 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   "hemingways-ol-seki-mara": { zone: 15, requiresVerification: V },
   // Mara North/West (9)
   "fairmont-mara-safari-club": { zone: 9 }, "mahali-mzuri": { zone: 9 },
+  // Mara North Conservancy: same zone as Mahali Mzuri (founder-approved 2026-12-28)
+  "hemingways-river-camp-mara": { zone: 9 },
   // Nairobi (1)
   "argyle-grand-hotel-nairobi": { zone: 1 }, "tamarind-tree-hotel-nairobi": { zone: 1 },
   "villa-rosa-kempinski-nairobi": { zone: 1 }, "hemingways-nairobi": { zone: 1 },
+  // Karen / Langata, same zone as Hemingways Nairobi (founder-approved 2026-12-28)
+  "hemingways-eden-residence": { zone: 1 },
   // Naivasha (2)
   "avian-court-hotel": { zone: 2 }, "blooming-suites": { zone: 2 },
   "elmer-resort-and-spa-naivasha": { zone: 2 }, "enashipai-resort-and-spa": { zone: 2 },
