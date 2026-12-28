@@ -53,10 +53,10 @@ export const cardamomHouse = {
 
     experiencePace: "Slow", // canonical as stated
 
-    // Broad value confirmed by the founder as Authentic Luxury (same pairing as Eco Villas Watamu).
-    // The source's "Eco-luxury" matches canonical detailed value "Eco Luxury". The source also says
-    // "Quiet luxury", which is a canonical broad value: raised with the founder as an optional addition.
-    comfortPhilosophy: ["Authentic Luxury"],
+    // Broad values confirmed by the founder: Authentic Luxury (same pairing as Eco Villas Watamu) and
+    // Quiet Luxury (stated in the source, added 2026-12-28). The source's "Eco-luxury" matches canonical
+    // detailed value "Eco Luxury".
+    comfortPhilosophy: ["Authentic Luxury", "Quiet Luxury"],
     comfortPhilosophyDetailed: "Eco Luxury",
 
     // The source gave a two-way hedge ("Recovery/reset" and "Romantic finale"). Founder decision
