@@ -34,6 +34,8 @@ Beta launch for paying travellers: about 2027-01-10. Items are in priority order
 
 - Seven lodges still held back: Alama Camp Mara, Mara Intrepids, Delta Dunes (provisional), Ashnil, Hemingways, Amboseli Sopa, Elmer (provisional).
   Done when: each is verified against its own rate card, or left hidden by decision.
+- Delta Dunes is reported closed and not operational (told to Muchiri by its managing group, 2026-12-28). Its knowledge-base file has no operating-status field, so keeping it out of traveller results needs a decision on where to record status.
+  Done when: reopening is confirmed, or a status field or removal is approved.
 - 37 lodges have no rate row. Add the rate question to the photo-permission emails.
   Done when: the rate sheet has a row for each, or a decision is recorded.
 
