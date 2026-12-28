@@ -24,7 +24,7 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "fishing", re: /\bfishing\b|\bangling\b/i },
   { code: "bush_meal", re: /\bbush (?:breakfasts?|dinners?|lunch(?:es)?|brunch(?:es)?)\b|\bsundowners?\b|\bchampagne breakfasts?\b/i },
   { code: "quad_biking", re: /\bquad[- ]?bik(?:e|es|ing)\b/i },
-  { code: "spa_wellness", re: /\bmassages?\b|\byoga\b|\bspa (?:treatments?|therapies|therapy|centre|center|menu|services?)\b|\bwellness (?:centre|center|programmes?|programs?)\b/i },
+  { code: "spa_wellness", re: /\bmassages?\b|\bspa (?:treatments?|therapies|therapy|centre|center|menu|services?)\b|\bwellness (?:centre|center|programmes?|programs?)\b/i },
   { code: "swimming", re: /\bswimming\b/i },
   { code: "hiking", re: /\bhik(?:e|es|ing)\b|\bclimbing\b|\btrekking\b/i },
   { code: "golf", re: /\bgolf\b/i },
