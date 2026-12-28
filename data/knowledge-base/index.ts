@@ -74,6 +74,9 @@ import { mandaBayIslandResort } from "./coast/lamu/manda-bay-island-resort";
 import { argyleGrandHotel } from "./nairobi/argyle-grand-hotel";
 import { tamarindTreeHotel } from "./nairobi/tamarind-tree-hotel";
 import { villaRosaKempinskiNairobi } from "./nairobi/villa-rosa-kempinski-nairobi";
+import { cardamomHouse } from "./coast/kilifi/cardamom-house"; // Kilifi tally: Recovery x1
+import { mnaraniBeachClub } from "./coast/kilifi/mnarani-beach-club"; // Kilifi tally: Recovery x2 of 2 (flagged for visibility, small sub-phase)
+import { instinctOfTheMara } from "./maasai-mara/instinct-of-the-mara"; // Mara tally: Safari Climax x4 of 13
 export const knowledgeBaseLodges = [
   explorenatureMaraLodge,
   lenchadaTouristCamp,
@@ -144,5 +147,8 @@ baobabBeachResortSpa,
   argyleGrandHotel,
   tamarindTreeHotel,
   villaRosaKempinskiNairobi,
+  cardamomHouse,
+  mnaraniBeachClub,
+  instinctOfTheMara,
   
 ];
