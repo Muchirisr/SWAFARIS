@@ -79,6 +79,7 @@ import { mnaraniBeachClub } from "./coast/kilifi/mnarani-beach-club"; // Kilifi 
 import { instinctOfTheMara } from "./maasai-mara/instinct-of-the-mara"; // Mara tally: Safari Climax x4 of 13
 import { hemingwaysOlSekiMara } from "./maasai-mara/hemingways-ol-seki-mara"; // Mara: Safari Climax
 import { hemingwaysNairobi } from "./nairobi/hemingways-nairobi"; // Nairobi tally: Opening Immersion x4
+import { hemingwaysEdenResidence } from "./nairobi/hemingways-eden-residence"; // Nairobi: Opening Immersion
 import { kipaloHills } from "./tsavo/kipalo-hills"; // Tsavo tally: Safari Climax x2 of 5
 export const knowledgeBaseLodges = [
   explorenatureMaraLodge,
@@ -155,6 +156,7 @@ baobabBeachResortSpa,
   instinctOfTheMara,
   hemingwaysOlSekiMara,
   hemingwaysNairobi,
+  hemingwaysEdenResidence,
   kipaloHills,
   
 ];
