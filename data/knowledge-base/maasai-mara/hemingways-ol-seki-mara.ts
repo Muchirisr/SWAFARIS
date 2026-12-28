@@ -9,7 +9,7 @@ export const hemingwaysOlSekiMara = {
   accommodationStyle: "Domed canvas suites (Nina Tents, guests aged 8 and over) on a rocky ridge, plus two exclusive-use private villas (Simba and Chui) with their own vehicle, chef, butler and plunge pool; solar power with fans and natural ventilation rather than air conditioning; classic safari styling",
   locationDetail: "Perched on a rocky bluff in the Naboisho Conservancy, which pools land owned by more than 500 Maasai landowners; part of the Hemingways collection. Number of tents is REQUIRES_VERIFICATION (the research document says both 8 to 10 and 10, plus two villas)",
   nearestAirstrips: [
-    "Ol Seki Naboisho Airstrip: camp transfer included per the research document (flight and transfer times REQUIRES_VERIFICATION)",
+    "Ol Seki Airstrip: about 10 minutes by road to camp; about 40 minutes by air from Wilson Airport in Nairobi (REQUIRES_VERIFICATION)",
   ],
   nearestGate: "REQUIRES_VERIFICATION",
   accessibilityNotes: "Reached by bush flight into the Ol Seki Naboisho airstrip with a camp transfer. The camp is built into a rocky bluff, with stone steps between the tents and the main mess tent; the farthest tents involve the most climbing.",
@@ -69,25 +69,25 @@ export const hemingwaysOlSekiMara = {
     relaxationScore: 8,
     authenticityScore: 7,
     premiumScore: 8,
-    // The six extra scores are not in the research document, so they stay null.
-    adventureScore: null,
-    privacyScore: null,
-    wildlifeExperienceScore: null,
-    culturalImmersionScore: null,
-    familySuitabilityScore: null,
-    comfortScore: null,
+    // The six extra scores come from the second research document and were approved 2026-12-28.
+    adventureScore: 7,
+    privacyScore: 8,
+    wildlifeExperienceScore: 9,
+    culturalImmersionScore: 6,
+    familySuitabilityScore: 7,
+    comfortScore: 8,
     socialDynamic: "Balanced", // canonical as stated
     travelFatigue: "Low", // canonical as stated
   },
 
   operationalIntelligence: {
     accessibilityScore: null, // REQUIRES_VERIFICATION
-    transferTime: "Bush flight into the Ol Seki Naboisho airstrip with a camp transfer; flight and transfer times REQUIRES_VERIFICATION",
+    transferTime: "About 40 minutes by air from Wilson Airport in Nairobi to the Ol Seki Airstrip, then about 10 minutes by road to camp; or about 4.5 hours by road from Nairobi (exact times REQUIRES_VERIFICATION)",
     seasonalAccessibility: "Strong predator sightings in the conservancy throughout the year, including outside the migration months. Ridge winds are strongest in July and August. Any seasonal closure dates REQUIRES_VERIFICATION.",
     electricitySystem: "Solar powered, with fans and natural ventilation; there is no air conditioning. Battery or inverter capacity and heavy-appliance limits REQUIRES_VERIFICATION",
     powerReliability: "REQUIRES_VERIFICATION",
     waterReliability: "Plunge pool at each private villa; hot-water supply and pressure REQUIRES_VERIFICATION",
-    internetAvailability: "REQUIRES_VERIFICATION",
+    internetAvailability: "Complimentary Wi-Fi is reported; speed and coverage in the tents REQUIRES_VERIFICATION",
     mobileNetwork: "REQUIRES_VERIFICATION",
     medicalAccess: "REQUIRES_VERIFICATION",
     // The Nina Tents take guests aged 8 and over only; the two private villas can take younger children. The
@@ -245,7 +245,7 @@ export const hemingwaysOlSekiMara = {
 
   dataQuality: {
     researchDate: null,
-    sourcesConsulted: ["Gemini research document"],
+    sourcesConsulted: ["Gemini research documents (two passes)"],
     confidenceLevel: "Medium Confidence",
     verificationRequirements: [
       "Price range and price basis: the lodge's published non-resident rate and the board basis shown",
@@ -253,11 +253,11 @@ export const hemingwaysOlSekiMara = {
       "Distance and drive time to the nearest reserve gate",
       "The two MICHELIN Keys recognition claimed in the research document",
       "An advisor's note that guides are unarmed on bush walks in dangerous-game territory",
-      "Flight and transfer times from Nairobi and the airstrip",
-      "Solar battery limits, hot-water supply, Wi-Fi and mobile coverage",
+      "Flight and road transfer times from Nairobi, and the airstrip to camp transfer",
+      "Solar battery limits, hot-water supply, Wi-Fi speed and tent coverage, and mobile coverage",
       "Medical and evacuation arrangements, and step-free access",
       "Seasonal closure dates, if any",
-      "Match strength for each archetype, and the six extra scores",
+      "Match strength for each archetype",
     ],
   },
 };
