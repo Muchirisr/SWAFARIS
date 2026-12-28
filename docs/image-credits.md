@@ -33,7 +33,7 @@ Rows marked REQUIRES_VERIFICATION have not been filled yet.
 | fairmont-mara-safari-club | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | galu-ecolodge-diani | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | hemingways-ol-seki-mara | Media link supplied by Hemingways Collection (26 photos) | Permission granted by Hemingways Collection on 2026-12-27 to use its photos (Muchiri states it covers all Hemingways lodges in Kenya). Credit line: Hemingways Collection. Whether the approval is in writing: REQUIRES_VERIFICATION | Source and date only: media link from the company, approval dated 2026-12-27. Keep the original message outside the repository | PERMISSION_GRANTED |
-| hemingways-watamu-watamu | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
+| hemingways-watamu-watamu | Media link supplied by Hemingways Collection (46 usable photos; 47 received, 1 blank file excluded) | Permission granted by Hemingways Collection on 2026-12-27 to use its photos (Muchiri states it covers all Hemingways lodges in Kenya). Credit line: Hemingways Collection. Whether the approval is in writing: REQUIRES_VERIFICATION | Source and date only: media link from the company, approval dated 2026-12-27. Keep the original message outside the repository | PERMISSION_GRANTED |
 | hillcourt-resort-and-spa | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | hotel-chambai-safari | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | kibo-safari-camp | https://kibosafaricamp.com/photo-gallery/ | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
