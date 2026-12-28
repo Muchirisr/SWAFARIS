@@ -253,6 +253,9 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   "prideinn-flamingo-beach-resort-spa-mombasa": { zone: 14, requiresVerification: V },
   "severin-sea-lodge-mombasa": { zone: 14, requiresVerification: V },
   "travellers-beach-hotel-spa-mombasa": { zone: 14, requiresVerification: V },
+  // Kilifi County, between Mombasa and Watamu: judgment placements, offsets are 0 placeholders (founder-approved 2026-12-28)
+  "cardamom-house-kilifi": { zone: 14, requiresVerification: V },
+  "mnarani-beach-club-kilifi": { zone: 14, requiresVerification: V },
   // UNPLACED: in the DB, excluded from generated routes
   "delta-dunes-malindi": { zone: "UNPLACED" },
   "manda-bay-island-resort-lamu": { zone: "UNPLACED" },
@@ -270,17 +273,21 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   "suyian-lodge": { zone: 6, offset: -1.5 },
   // Mara East (8): Oloolaimutia / Siana eastern boundary
   "swafaris_ke_mara_explore_nature_001": { zone: 8 }, "swafaris_ke_mara_lenchada_002": { zone: 8 },
+  // Olderkesi Conservancy, south-east border, gate Oloolaimutia: judgment placement (founder-approved 2026-12-28)
+  "instinct-of-the-mara": { zone: 8, requiresVerification: V },
   "alama-camp-mara": { zone: 8 }, "enchoro-wildlife-camp": { zone: 8 },
   "enkorok-mara-camp": { zone: 8 }, "entumoto-safari-camp": { zone: 8 },
   "mara-olodare-camp": { zone: 8 },
   // Mara Central (15): Talek side. Entim is a judgment placement (DB lists Sekenani and Talek gates).
   "entim-mara-camp": { zone: 15 }, "mara-intrepids": { zone: 15 },
   "zebra-plains-mara-camp": { zone: 15 },
+  // Naboisho Conservancy, Ol Seki airstrip: judgment placement, closest anchor looks like Talek (founder-approved 2026-12-28)
+  "hemingways-ol-seki-mara": { zone: 15, requiresVerification: V },
   // Mara North/West (9)
   "fairmont-mara-safari-club": { zone: 9 }, "mahali-mzuri": { zone: 9 },
   // Nairobi (1)
   "argyle-grand-hotel-nairobi": { zone: 1 }, "tamarind-tree-hotel-nairobi": { zone: 1 },
-  "villa-rosa-kempinski-nairobi": { zone: 1 },
+  "villa-rosa-kempinski-nairobi": { zone: 1 }, "hemingways-nairobi": { zone: 1 },
   // Naivasha (2)
   "avian-court-hotel": { zone: 2 }, "blooming-suites": { zone: 2 },
   "elmer-resort-and-spa-naivasha": { zone: 2 }, "enashipai-resort-and-spa": { zone: 2 },
@@ -296,6 +303,8 @@ export const LODGE_PLACEMENT: Record<string, LodgePlacement> = {
   "kilaguni-serena-safari-lodge": { zone: 11 }, "severin-safari-camp": { zone: 11 },
   "salt-lick-safari-lodge": { zone: 12, requiresVerification: V }, // moved from Tsavo West; Taita Hills sits off the Voi anchor
   "voi-wildlife-lodge": { zone: 12 },
+  // Mbulia Conservancy, about a 3-hour game drive from Kilaguni airstrip: offset is a 0 placeholder until measured
+  "kipalo-hills": { zone: 11, requiresVerification: V },
 };
 
 /** Zone for a lodge id, or null if UNPLACED / not in the map. */
