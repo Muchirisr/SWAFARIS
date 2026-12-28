@@ -24,7 +24,7 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "fishing", re: /\bfishing\b|\bangling\b/i },
   { code: "bush_meal", re: /\bbush (?:breakfasts?|dinners?|lunch(?:es)?|brunch(?:es)?)\b|\bsundowners?\b|\bchampagne breakfasts?\b/i },
   { code: "quad_biking", re: /\bquad[- ]?bik(?:e|es|ing)\b/i },
-  { code: "spa_wellness", re: /\bmassages?\b|\byoga\b|\bspa (?:treatments?|therapies|therapy|centre|center|menu|services?)\b|\bwellness (?:centre|center|programmes?|programs?)\b/i },
+  { code: "spa_wellness", re: /\bmassages?\b|\bspa (?:treatments?|therapies|therapy|centre|center|menu|services?)\b|\bwellness (?:centre|center|programmes?|programs?)\b/i },
   { code: "swimming", re: /\bswimming\b/i },
   { code: "hiking", re: /\bhik(?:e|es|ing)\b|\bclimbing\b|\btrekking\b/i },
   { code: "golf", re: /\bgolf\b/i },
@@ -40,6 +40,9 @@ const TYPES: Array<{ code: string; re: RegExp }> = [
   { code: "conservation_experience", re: /\bconservation (?:experience|project)\b|\banti-?poaching\b/i },
   { code: "lodge_wildlife_viewing", re: /\bwater ?holes?\b|\bsalt licks?\b|\bviewing (?:hide|deck|platform)\b/i },
   { code: "park_excursion", re: /\bmzima springs\b|\bpoacher'?s lookout\b/i },
+  { code: "zip_line", re: /\bzip[- ]?lin(?:e|es|ing)\b/i },
+  { code: "farm_visit", re: /\b(?:flower|dairy) farm(?: visits?| tours?)?\b|\bcow milking\b/i },
+  { code: "yoga", re: /\byoga\b/i },
   { code: "sleep_out", re: /\bsleep-?outs?\b|\bfly camping\b|\bstar ?beds?\b/i },
 ];
 
