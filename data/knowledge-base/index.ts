@@ -78,6 +78,7 @@ import { cardamomHouse } from "./coast/kilifi/cardamom-house"; // Kilifi tally: 
 import { mnaraniBeachClub } from "./coast/kilifi/mnarani-beach-club"; // Kilifi tally: Recovery x2 of 2 (flagged for visibility, small sub-phase)
 import { instinctOfTheMara } from "./maasai-mara/instinct-of-the-mara"; // Mara tally: Safari Climax x4 of 13
 import { hemingwaysOlSekiMara } from "./maasai-mara/hemingways-ol-seki-mara"; // Mara: Safari Climax
+import { hemingwaysRiverCampMara } from "./maasai-mara/hemingways-river-camp-mara"; // Mara: Safari Climax
 import { hemingwaysNairobi } from "./nairobi/hemingways-nairobi"; // Nairobi tally: Opening Immersion x4
 import { kipaloHills } from "./tsavo/kipalo-hills"; // Tsavo tally: Safari Climax x2 of 5
 export const knowledgeBaseLodges = [
@@ -154,6 +155,7 @@ baobabBeachResortSpa,
   mnaraniBeachClub,
   instinctOfTheMara,
   hemingwaysOlSekiMara,
+  hemingwaysRiverCampMara,
   hemingwaysNairobi,
   kipaloHills,
   
