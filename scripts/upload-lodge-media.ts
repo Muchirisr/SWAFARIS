@@ -8,7 +8,8 @@
 //
 // Needs two lines in your .env (this file is git-ignored). These variable names are defined by this script:
 //   SUPABASE_URL=<Project URL from Supabase: Project Settings > API>
-//   SUPABASE_SERVICE_ROLE_KEY=<service_role key from the same page. Secret: never paste it in chat, commits or PRs>
+//   SUPABASE_SECRET_KEY=<the Secret key (starts sb_secret_) from Project Settings > API Keys. Never paste it in chat, commits or PRs.
+//                        Never use the Publishable key here: it cannot write to the bucket.>
 //
 // Behaviour: checks that every file listed in the manifest exists in --dir and that nothing else in --dir is
 // unlisted; uploads each file to lodge-media/<folder>/<file> (overwrites a file of the same name); then asks the
@@ -54,7 +55,7 @@ if (unlisted.length) fail(`in the folder but not in the manifest (${unlisted.len
 console.log(`${listed.length} files match the manifest for ${manifest.lodgeId}.`);
 
 const baseUrl = (process.env.SUPABASE_URL ?? "").replace(/\/+$/, "");
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const key = process.env.SUPABASE_SECRET_KEY ?? "";
 
 function contentType(file: string): string {
   const ext = path.extname(file).toLowerCase();
@@ -74,7 +75,8 @@ async function main() {
   }
 
   if (!baseUrl) fail("SUPABASE_URL is missing from your .env");
-  if (!key) fail("SUPABASE_SERVICE_ROLE_KEY is missing from your .env");
+  if (!key) fail("SUPABASE_SECRET_KEY is missing from your .env");
+  if (key.startsWith("sb_publishable_")) fail("that is the Publishable key. Use the Secret key (sb_secret_...) from the same page");
 
   const failures: string[] = [];
   for (const p of manifest.photos) {
@@ -82,9 +84,11 @@ async function main() {
     const body = fs.readFileSync(path.join(dir!, p.file));
     const res = await fetch(`${baseUrl}/storage/v1/object/${manifest.bucket}/${objectPath}`, {
       method: "POST",
+      // New-style keys (sb_secret_...) are not JWTs and go in the apikey header only.
+      // A legacy service_role key is a JWT and is also sent as a Bearer token.
       headers: {
-        Authorization: `Bearer ${key}`,
         apikey: key,
+        ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
         "Content-Type": contentType(p.file),
         "x-upsert": "true",
       },
