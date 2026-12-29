@@ -69,7 +69,7 @@ Rows marked REQUIRES_VERIFICATION have not been filled yet.
 | sirai-house | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | soroi-larsens-camp | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | suyian-lodge | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
-| swafaris_ke_mara_explore_nature_001 | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
+| swafaris_ke_mara_explore_nature_001 | Photos supplied to Muchiri for Explore Nature Mara Lodge (26 photos) | Permission granted by the lodge owner on 2026-12-26 to use its photos, in WhatsApp messages. Credit line: Explore Nature Mara Lodge. Whether the approval names every photo: REQUIRES_VERIFICATION. The owner's approval does not cover guests who appear in some photos; their consent: REQUIRES_VERIFICATION | Source and date only: WhatsApp messages, approval dated 2026-12-26. Keep the screenshot outside the repository | PERMISSION_GRANTED |
 | swafaris_ke_mara_lenchada_002 | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | tamarind-tree-hotel-nairobi | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | PENDING |
 | the-cliff | Google Images thumbnail, original owner unknown | REQUIRES_VERIFICATION | REQUIRES_VERIFICATION | REMOVE |
