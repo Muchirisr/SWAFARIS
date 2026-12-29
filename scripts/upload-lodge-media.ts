@@ -17,12 +17,14 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { hemingwaysNairobiMedia } from "../data/media/hemingways-nairobi";
 import { hemingwaysOlSekiMaraMedia } from "../data/media/hemingways-ol-seki-mara";
 import { hemingwaysRiverCampMaraMedia } from "../data/media/hemingways-river-camp-mara";
 import { hemingwaysWatamuWatamuMedia } from "../data/media/hemingways-watamu-watamu";
 import type { LodgeMediaManifest } from "../data/media/types";
 
 const MANIFESTS: Record<string, LodgeMediaManifest> = {
+  [hemingwaysNairobiMedia.lodgeId]: hemingwaysNairobiMedia,
   [hemingwaysOlSekiMaraMedia.lodgeId]: hemingwaysOlSekiMaraMedia,
   [hemingwaysRiverCampMaraMedia.lodgeId]: hemingwaysRiverCampMaraMedia,
   [hemingwaysWatamuWatamuMedia.lodgeId]: hemingwaysWatamuWatamuMedia,
