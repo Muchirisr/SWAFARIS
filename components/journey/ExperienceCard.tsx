@@ -2,6 +2,8 @@
 
 import { SafeImage } from "@/components/journey/shared/SafeImage";
 import { CardPrice } from "@/components/journey/shared/CardPrice";
+import Link from "next/link";
+import { getLodgeTour } from "@/data/media";
 import { motion } from "framer-motion";
 import type { ExperienceCard as ExperienceCardType } from "@/types/journey";
 import { getLodgeImagePath } from "@/lib/utils/images";
@@ -20,8 +22,11 @@ export function ExperienceCard({ card }: { card: ExperienceCardType }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7 }}
-      className="rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 group"
+      className="relative rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 group"
     >
+      {getLodgeTour(card.lodgeId) && (
+        <Link href={`/lodges/${card.lodgeId}`} aria-label={`See photos of ${card.name}`} className="absolute inset-0 z-10" />
+      )}
             <div className="relative h-44 md:h-56 w-full overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900">
         <SafeImage
           src={getLodgeImagePath(card.lodgeId)}

@@ -1,5 +1,7 @@
 // components/journey/shared/ExperienceCardsGrid.tsx
 import Image from "next/image";
+import Link from "next/link";
+import { getLodgeTour } from "@/data/media";
 import { getLodgeImagePath } from "@/lib/utils/images";
 import { CardPrice } from "@/components/journey/shared/CardPrice";
 import type { ExperienceCard } from "@/types/journey";
@@ -13,7 +15,10 @@ export function ExperienceCardsGrid({ cards }: { cards: ExperienceCard[] }) {
         </h2>
         <div className="grid gap-6 md:grid-cols-2">
           {cards.map((card) => (
-            <div key={card.lodgeId} className="group overflow-hidden rounded-[28px] bg-neutral-950">
+            <div key={card.lodgeId} className="relative group overflow-hidden rounded-[28px] bg-neutral-950">
+              {getLodgeTour(card.lodgeId) && (
+                <Link href={`/lodges/${card.lodgeId}`} aria-label={`See photos of ${card.name}`} className="absolute inset-0 z-10" />
+              )}
               <div className="relative h-56 overflow-hidden">
                 <Image
                   src={getLodgeImagePath(card.lodgeId)}
